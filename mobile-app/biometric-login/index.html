@@ -485,6 +485,7 @@
     <!-- Freedom in-app dialog -->
     <div class="fm-layer" id="fm" hidden>
       <div class="fm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="fm-title">
+        <span class="fm-ico" id="fm-ico" hidden><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <h2 id="fm-title"></h2>
         <p id="fm-msg"></p>
         <button class="btn btn-primary btn-block" type="button" id="fm-ok"></button>
@@ -530,7 +531,7 @@
     <ul>
       <li>One account per phone can use biometrics. Password fallback opens the regular Okta Sign in page with the saved email pre-filled (<code>login_hint</code>); the customer can edit it. After the code step, compare the signed-in account (ID token <code>sub</code>) with the saved one. If it differs, turn off biometrics for the old account, delete its key on the phone and the server, show a notice and offer biometrics for the new account. <b>Sign in with a different account</b> on the Freedom sign-in options screen opens the same Sign in page with empty fields (no <code>login_hint</code>).</li>
       <li>The offer to turn it on shows once, after the first sign-in with password + code. After "Not now", it's only in Manage biometric login. It shows again after biometrics change on the phone.</li>
-      <li>Turning it on and off needs a scan to confirm turning it on, and a confirmation to turn it off.</li>
+      <li>Turning it on and off needs a scan to confirm turning it on, and a confirmation to turn it off. After the scan turns it on, a confirmation modal (“Face ID login is on” / “Fingerprint login is on”) explains that next time no password or security code is needed and where to turn it off. It shows over the Overview, or over Manage biometric login.</li>
       <li>Sign out keeps biometrics on; the next sign-in can use it. <i>(Assumption to confirm.)</i></li>
       <li>The server revokes the biometric credential when the password is changed or reset, the account is locked, or after inactivity (e.g. 90 days). The app then asks for the password.</li>
       <li>The OS limits the number of tries (iOS 2 per prompt, 5 total; Android 5). The app doesn't count tries itself.</li>
