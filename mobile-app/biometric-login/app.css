@@ -518,3 +518,5 @@ button.os-row { cursor: pointer; }
 #again-bio .ico-face { display: inline-flex; }
 .card.again > .again-link { display: inline-flex; align-self: center; margin: 24px 0 0; font-size: 14px; }
 .card.again > .again-cancel { margin-top: 20px; color: var(--greyscale-400); }
+.fm-ico { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin: 0 0 14px; border-radius: 50%; background: var(--success); }
+.fm-ico[hidden] { display: none; }
