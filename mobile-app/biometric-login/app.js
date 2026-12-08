@@ -586,6 +586,8 @@
   $("again-password").addEventListener("click", toPassword);
   $("again-other").addEventListener("click", () => { state.email = ""; go("signin"); });
   $("again-cancel").addEventListener("click", () => go("welcome"));
+  $("again-back").addEventListener("click", () => $("again-cancel").click());
+  $("again-clear").addEventListener("click", () => $("again-other").click());
 
   /* ---------- Biometric prompt (simulated) ---------- */
   let purpose = null;
