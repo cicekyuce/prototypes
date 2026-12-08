@@ -748,6 +748,7 @@
   function dialog({ title, msg, ok, cancel = true, onOk, icon = "warn" }) {
     $("fm-ico").hidden = icon !== "ok";
     $("fm-warn").hidden = icon !== "warn";
+    document.querySelector(".fm-dialog").classList.toggle("plain", !icon);
     $("fm-title").textContent = title;
     $("fm-msg").textContent = msg;
     $("fm-ok").textContent = ok;
@@ -854,7 +855,7 @@
   $("set-bio").addEventListener("click", () => {
     if (state.device === "none" || state.device === "denied") return askPhoneSetup();
     if (state.bio) {
-      dialog({ icon: false, title: `Turn off ${bioName()}?`, msg: "You'll sign in with your password and a security code on this phone.", ok: "Turn off",
+      dialog({ icon: false, title: `Turn off ${bioName()}?`, msg: "You’ll sign in with your password and a security code on this phone.", ok: "Turn off",
         onOk: () => { state.bio = false; state.offer = true; prepSettings(); toast(`${BioName()} sign-in is off`); emit("bio-off"); } });
     } else enrollBio();
   });

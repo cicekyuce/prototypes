@@ -421,6 +421,11 @@ body {
 .fm-dialog h2 { margin: 0 16px 8px; font-size: 18px; line-height: 22px; font-weight: 700; color: var(--greyscale-100); }
 .fm-dialog p { margin: 0 16px 24px; font-size: 14px; line-height: 20px; color: #000; }
 .fm-dialog .btn { min-height: 48px; }
+.fm-dialog.plain { padding: 24px 16px; }
+.fm-dialog.plain p { line-height: 18px; color: #4e4e4e; }
+.fm-dialog.plain #fm-cancel { display: block; width: auto; min-height: 0; margin: 16px auto 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 14px; line-height: 18px; font-weight: 500; color: #2f7dc1; }
+.fm-dialog.plain #fm-cancel[hidden] { display: none; }
+.fm-dialog.plain #fm-cancel:hover { text-decoration: underline; }
 .fm-warn { display: flex; justify-content: center; margin: 0 0 8px; color: #000; line-height: 0; }
 .fm-warn[hidden] { display: none; }
 .fm-dialog .btn + .btn { margin-top: 10px; }
