@@ -350,13 +350,16 @@ body {
 .device.android { --bio-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 14a16 16 0 0124 0M9 24a15 15 0 0130 0v3M15 34c1.5-3 2-6 2-10a7 7 0 0114 0c0 5-.8 9-2.5 13M24 24c0 6-1.5 11-4.5 15M33 34c-.6 2.4-1.4 4.6-2.6 6.6'/%3E%3C/g%3E%3C/svg%3E"); }
 
 .enroll { text-align: center; }
-.enroll-ico { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin: 4px 0 16px; border-radius: 50%; background: #fff1ea; color: var(--brand-orange); }
+.enroll-ico { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin: 4px 0 16px; border-radius: 50%; background: #f2f2f2; color: var(--brand-orange); }
+.enroll h1 { margin: 0 0 12px; font-size: 21px; line-height: 28px; font-weight: 600; color: var(--greyscale-100); }
+.enroll-lede { margin: 0 0 18px; text-align: left; font-size: 15px; line-height: 21px; color: var(--greyscale-100); }
+#enroll-skip { color: var(--greyscale-400); }
 .enroll-ico .ico-fp, .device.android .enroll-ico .ico-face { display: none; }
 .device.android .enroll-ico .ico-fp { display: block; }
 .enroll-ico span { line-height: 0; }
 .enroll-list { margin: 8px 0 22px; padding: 0; list-style: none; text-align: left; }
-.enroll-list li { position: relative; padding: 8px 0 8px 28px; font-size: 14px; line-height: 20px; color: var(--greyscale-400); }
-.enroll-list li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 10px; height: 6px; border: solid var(--brand-orange); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.enroll-list li { position: relative; padding: 6px 0 6px 28px; font-size: 15px; line-height: 21px; color: var(--greyscale-100); }
+.enroll-list li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 10px; height: 6px; border: solid var(--brand-orange); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 
 .set-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--greyscale-900); }
 .set-text { flex: 1; }
