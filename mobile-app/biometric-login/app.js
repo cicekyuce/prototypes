@@ -667,7 +667,7 @@
     if (purpose !== "login") {
       state.fails = 0; state.locked = false;
       if (state.route === "settings") prepSettings();
-      return dialog({ title: "Too many tries", msg: `${BioName()} didn't recognize you, so it wasn't turned on. You can try again later in Manage biometric login.`, ok: "OK", cancel: false });
+      return dialog({ title: "Too many tries", msg: `${BioName()} didn’t recognize you so it wasn’t turned on. You can try again later in My Account under Manage biometric login.`, ok: "OK", cancel: false });
     }
     if (state.route !== "welcome") go("welcome");
     later(showLocked, 250);
@@ -686,7 +686,7 @@
 
   function bioOnMsg() {
     const ios = state.platform === "ios";
-    dialog({ icon: true, title: `${BioName()} login is on`,
+    dialog({ icon: "ok", title: `${BioName()} login is on`,
       msg: `Next time, sign in to the Freedom app with just ${ios ? "a look" : "a touch"}. No password or security code needed. You can turn it off anytime in Profile settings › Manage biometric login.`,
       ok: "Got it", cancel: false });
     emit("bio-on");
@@ -743,8 +743,9 @@
     $("ios-alert").hidden = false;
   }
   let fmOk = null;
-  function dialog({ title, msg, ok, cancel = true, onOk, icon = false }) {
-    $("fm-ico").hidden = !icon;
+  function dialog({ title, msg, ok, cancel = true, onOk, icon = "warn" }) {
+    $("fm-ico").hidden = icon !== "ok";
+    $("fm-warn").hidden = icon !== "warn";
     $("fm-title").textContent = title;
     $("fm-msg").textContent = msg;
     $("fm-ok").textContent = ok;
@@ -851,7 +852,7 @@
   $("set-bio").addEventListener("click", () => {
     if (state.device === "none" || state.device === "denied") return askPhoneSetup();
     if (state.bio) {
-      dialog({ title: `Turn off ${bioName()}?`, msg: "You'll sign in with your password and a security code on this phone.", ok: "Turn off",
+      dialog({ icon: false, title: `Turn off ${bioName()}?`, msg: "You'll sign in with your password and a security code on this phone.", ok: "Turn off",
         onOk: () => { state.bio = false; state.offer = true; prepSettings(); toast(`${BioName()} sign-in is off`); emit("bio-off"); } });
     } else enrollBio();
   });
