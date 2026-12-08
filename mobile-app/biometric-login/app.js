@@ -556,9 +556,8 @@
 
   function applyCopy() {
     const ios = state.platform === "ios";
-    $("enroll-title").textContent = ios ? "Sign in faster with Face ID." : "Sign in faster with your fingerprint.";
+    $("enroll-title").textContent = ios ? "Sign in faster with Face ID" : "Sign in faster with your fingerprint";
     $("enroll-on").textContent = `Turn on ${bioName()}`;
-    $("enroll-li1").textContent = ios ? "Look at your phone to sign in to the Freedom app." : "Touch the sensor to sign in to the Freedom app.";
     $("set-h").textContent = ios ? "Sign in faster with Face ID or Touch ID." : "Sign in faster with biometric ID.";
     $("set-lede").textContent = ios ? "Use your Face ID or Touch ID to log in faster." : "Use face or fingerprint recognition to log in faster.";
     $("learn-how").textContent = ios ? "Face ID or Touch ID" : "Face or Fingerprint";
@@ -792,6 +791,7 @@
     dialog({ title: "Face ID is off for Freedom", msg: "To use it, go to your iPhone Settings › Freedom and turn on Face ID. You can then turn it on in Manage biometric login.",
       ok: "Continue", cancel: false, onOk: () => (state.route === "settings" ? prepSettings() : go("done")) });
   }
+  $("enroll-back").addEventListener("click", () => $("enroll-skip").click());
   $("enroll-skip").addEventListener("click", () => { state.offer = false; go("done"); later(() => toast("You can turn it on in Manage biometric login"), 400); });
 
   /* ---------- Overview header, tab bar, Shop drawer, My Account ---------- */

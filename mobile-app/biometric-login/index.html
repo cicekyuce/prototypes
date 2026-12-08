@@ -190,16 +190,16 @@
 
     <!-- Biometric enrollment offer (after first successful sign-in) -->
     <section class="screen flow" id="scr-enroll" hidden>
-      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /></header>
+      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /><button class="back-pill" type="button" id="enroll-back">Back</button></header>
       <div class="flow-body">
         <div class="card enroll">
           <span class="enroll-ico" aria-hidden="true"><span class="ico-face"><svg class="fid-glyph" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M4 14V9a5 5 0 015-5h5M34 4h5a5 5 0 015 5v5M44 34v5a5 5 0 01-5 5h-5M14 44H9a5 5 0 01-5-5v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17v4M32 17v4M24 18v10h-2.5M18 33c3.5 3 8.5 3 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ico-fp"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 14a16 16 0 0124 0"/><path d="M9 24a15 15 0 0130 0v3"/><path d="M15 34c1.5-3 2-6 2-10a7 7 0 0114 0c0 5-.8 9-2.5 13"/><path d="M24 24c0 6-1.5 11-4.5 15"/><path d="M33 34c-.6 2.4-1.4 4.6-2.6 6.6"/></g></svg></span></span>
-          <h1 id="enroll-title">Sign in faster with Face ID.</h1>
-          <p class="lede" id="enroll-lede">Skip your password and security code next time.</p>
+          <h1 id="enroll-title">Sign in faster with Face ID</h1>
+          <p class="enroll-lede" id="enroll-lede">Skip your password and security code next time.</p>
           <ul class="enroll-list">
-            <li id="enroll-li1">Look at your phone to sign in to the Freedom app.</li>
-            <li>Your face or fingerprint stays on your phone. Freedom never sees or stores it.</li>
-            <li>Turn it off anytime in <b>My Account → Manage biometric login</b>.</li>
+            <li>Use face or fingerprint ID to sign in to the Freedom app</li>
+            <li>Your face or fingerprint stays on your phone. Freedom never sees it or stores it</li>
+            <li>Turn it off anytime in My Account</li>
           </ul>
           <button class="btn btn-primary btn-block" type="button" id="enroll-on">Turn on Face ID</button>
           <button class="btn btn-outline btn-block" type="button" id="enroll-skip">Not now</button>
