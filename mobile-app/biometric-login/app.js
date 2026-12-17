@@ -464,11 +464,11 @@
       steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: please sign in again", ["dialog"]], ["Sign in with password and code", ["signin", "verify", "code"]], ["Tap <b>Turn on @Bio</b> and confirm with one scan", ["enroll", "prompt"]], ["Overview opens with a message: @Bio login is enabled. Tap <b>Got it</b>", ["done", "bio-on"]]],
       expect: "The server revokes the credential after a password change or reset, an account lock or 90 days without use. The scan works, but the server refuses it." },
     { id: "offline", group: "Sign in", title: "No connection after the scan", start: RET, device: "offline",
-      steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: no internet connection. Once the connection is back, tap <b>Try again</b>", ["dialog"]], ["Overview opens. No new scan needed", ["done"]]],
-      expect: "A network error is not an authentication failure: keep biometrics on and let them try again without scanning again." },
+      steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: no internet connection. Once the connection is back, tap <b>Try again</b>, or tap outside the message to close it", ["dialog"]], ["Overview opens. No new scan needed", ["done"]]],
+      expect: "A network error is not an authentication failure: keep biometrics on and let them try again without scanning again. Trying again is optional, so tapping outside the message closes it and leaves them on the pre-login screen." },
     { id: "server", group: "Sign in", title: "Server error or timeout after the scan", start: RET, device: "server",
-      steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: something went wrong on our side. Tap <b>Try again</b>", ["dialog"]], ["Overview opens. No new scan needed", ["done"]]],
-      expect: "The phone is online but the server returns a 5xx error or doesn't answer in time. This is not an authentication failure: keep biometrics on, don't count it as a failed try and let them try again without scanning again." },
+      steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: something went wrong on our side. Tap <b>Try again</b>, or tap outside the message to close it", ["dialog"]], ["Overview opens. No new scan needed", ["done"]]],
+      expect: "The phone is online but the server returns a 5xx error or doesn't answer in time. This is not an authentication failure: keep biometrics on, don't count it as a failed try and let them try again without scanning again. Trying again is optional, so tapping outside the message closes it and leaves them on the pre-login screen." },
     { id: "switch", group: "Accounts", title: "Sign in with a different account", start: RET, offer: true,
       steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["@Fail", ["prompt"]], ["Freedom screen: tap <b>Sign in with a different account</b>", ["again"]], ["Sign in opens with empty fields: enter the other email and its password", ["signin"]], ["Choose text or email, then enter the code", ["verify", "code"]], ["Offer @Bio for the new account: tap <b>Turn on @Bio</b> and confirm with one scan", ["enroll", "prompt"]], ["Overview opens with a message: @Bio login is enabled. Tap <b>Got it</b>", ["done", "bio-on"]]],
       expect: "Sign in with a different account on the Freedom screen opens the regular Sign in page with empty fields (Use password keeps the saved email filled in). When the code is verified for a different account, the app turns off biometrics for the old account (key deleted on the phone and the server), shows a notice and offers biometrics for the new account. If they go back before finishing, nothing changes." },
@@ -697,11 +697,11 @@
           ok: "Sign in with password", cancel: false, onOk: () => { state.bio = false; state.device = "ok"; toPassword(); } });
       }
       if (state.device === "server" && state.offlineOnce) {
-        return dialog({ title: "Something went wrong", msg: "We couldn't sign you in right now. Please try again in a few minutes.", ok: "Try again", cancel: false,
+        return dialog({ title: "Something went wrong", msg: "We couldn't sign you in right now. Please try again in a few minutes.", ok: "Try again", cancel: false, dismissible: true,
           onOk: () => { state.offlineOnce = false; purpose = "login"; bioOk(); } });
       }
       if (state.device === "offline" && state.offlineOnce) {
-        return dialog({ title: "No internet connection", msg: "Check your Wi-Fi or mobile data and try again.", ok: "Try again", cancel: false,
+        return dialog({ title: "No internet connection", msg: "Check your Wi-Fi or mobile data and try again.", ok: "Try again", cancel: false, dismissible: true,
           onOk: () => { state.offlineOnce = false; purpose = "login"; bioOk(); } });
       }
       state.fails = 0;
@@ -738,7 +738,8 @@
     $("ios-alert").hidden = false;
   }
   let fmOk = null;
-  function dialog({ title, msg, ok, cancel = true, onOk, icon = "warn" }) {
+  let fmDismissible = false;
+  function dialog({ title, msg, ok, cancel = true, onOk, icon = "warn", dismissible = false }) {
     $("fm-ico").hidden = icon !== "ok";
     $("fm-warn").hidden = icon !== "warn";
     document.querySelector(".fm-dialog").classList.toggle("plain", !icon);
@@ -748,11 +749,13 @@
     $("fm-cancel").hidden = !cancel;
     $("fm-cancel").textContent = typeof cancel === "string" ? cancel : "Cancel";
     fmOk = onOk;
+    fmDismissible = dismissible;
     $("fm").hidden = false;
     emit("dialog");
   }
   $("fm-ok").addEventListener("click", () => { $("fm").hidden = true; fmOk && fmOk(); });
   $("fm-cancel").addEventListener("click", () => { $("fm").hidden = true; });
+  $("fm").addEventListener("click", (e) => { if (e.target === $("fm") && fmDismissible) $("fm").hidden = true; });
   function busy(t) { $("busy-text").textContent = t; $("busy").hidden = false; }
 
   /* ---------- After code / enrollment offer ---------- */

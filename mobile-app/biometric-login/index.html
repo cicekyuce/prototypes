@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Biometric login — Freedom app</title>
-  <link rel="stylesheet" href="base.css?v=20261217d" />
-  <link rel="stylesheet" href="app.css?v=20261217d" />
+  <link rel="stylesheet" href="base.css?v=20261217e" />
+  <link rel="stylesheet" href="app.css?v=20261217e" />
 </head>
 <body>
   <aside class="side-note">
@@ -526,10 +526,11 @@
       <li>The server revokes the biometric credential when the password is changed or reset, the account is locked, or after inactivity (e.g. 90 days). The app then asks for the password.</li>
       <li>The OS limits the number of tries (iOS 2 per prompt, 5 total; Android 5). The app doesn't count tries itself.</li>
       <li>Biometric sign-in failures never lock the Freedom account; only password failures do.</li>
+      <li>Error modals have no Close button. If an action is optional (no connection, server error or timeout), tapping outside closes the modal. If an action is required (credential expired, biometrics changed), tapping outside does nothing.</li>
     </ul>
   </aside>
 
 
-  <script src="app.js?v=20261217d"></script>
+  <script src="app.js?v=20261217e"></script>
 </body>
 </html>
