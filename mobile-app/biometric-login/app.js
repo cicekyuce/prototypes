@@ -466,6 +466,9 @@
     { id: "offline", group: "Sign in", title: "No connection after the scan", start: RET, device: "offline",
       steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: no internet connection. Once the connection is back, tap <b>Try again</b>", ["dialog"]], ["Overview opens. No new scan needed", ["done"]]],
       expect: "A network error is not an authentication failure: keep biometrics on and let them try again without scanning again." },
+    { id: "server", group: "Sign in", title: "Server error or timeout after the scan", start: RET, device: "server",
+      steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["Tap <b>Recognized</b>", ["prompt"]], ["Message: something went wrong on our side. Tap <b>Try again</b>", ["dialog"]], ["Overview opens. No new scan needed", ["done"]]],
+      expect: "The phone is online but the server returns a 5xx error or doesn't answer in time. This is not an authentication failure: keep biometrics on, don't count it as a failed try and let them try again without scanning again." },
     { id: "switch", group: "Accounts", title: "Sign in with a different account", start: RET, offer: true,
       steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Pre-login screen: tap <b>Sign in to My Account</b>", ["welcome"]], ["@Fail", ["prompt"]], ["Freedom screen: tap <b>Sign in with a different account</b>", ["again"]], ["Sign in opens with empty fields: enter the other email and its password", ["signin"]], ["Choose text or email, then enter the code", ["verify", "code"]], ["Offer @Bio for the new account: tap <b>Turn on @Bio</b> and confirm with one scan", ["enroll", "prompt"]], ["Overview opens with a message: @Bio login is enabled. Tap <b>Got it</b>", ["done", "bio-on"]]],
       expect: "Sign in with a different account on the Freedom screen opens the regular Sign in page with empty fields (Use password keeps the saved email filled in). When the code is verified for a different account, the app turns off biometrics for the old account (key deleted on the phone and the server), shows a notice and offers biometrics for the new account. If they go back before finishing, nothing changes." },
@@ -692,6 +695,10 @@
       if (state.device === "expired") {
         return dialog({ title: "Please sign in again", msg: `For your security, your biometric login has expired. Sign in with your password and a security code to verify your identity. You can then turn ${bioName()} back on.`,
           ok: "Sign in with password", cancel: false, onOk: () => { state.bio = false; state.device = "ok"; toPassword(); } });
+      }
+      if (state.device === "server" && state.offlineOnce) {
+        return dialog({ title: "Something went wrong", msg: "We couldn't sign you in right now. Please try again in a few minutes.", ok: "Try again", cancel: false,
+          onOk: () => { state.offlineOnce = false; purpose = "login"; bioOk(); } });
       }
       if (state.device === "offline" && state.offlineOnce) {
         return dialog({ title: "No internet connection", msg: "Check your Wi-Fi or mobile data and try again.", ok: "Try again", cancel: false,
