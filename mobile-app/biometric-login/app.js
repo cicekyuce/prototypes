@@ -444,8 +444,8 @@
       steps: [["Unlock the phone and open Freedom", ["lock", "home"]], ["Sign in with email + password", ["welcome", "drawer", "signin"]], ["Pick text or email for the code", ["verify"]], ["@code", ["code"]], ["Tap <b>Turn on @Bio</b>", ["enroll"]], ["Tap <b>OK</b> on the iOS alert to allow Face ID", ["permission"], "ios"], ["Tap <b>Recognized</b> (or the prompt) to confirm", ["prompt"]], ["Overview opens with a message: @Bio login is enabled. Tap <b>Got it</b>", ["done", "bio-on"]]],
       expect: "Offer shows once after the first password + code sign-in. On iOS, the first Face ID use shows the system permission alert (once per install). Turning on asks for one scan, then opens the Overview with a confirmation." },
     { id: "notnow", group: "Turn on", title: "First sign-in, choose Not now", start: FIRST, offer: true,
-      steps: [["Sign in with email, password and code", ["lock", "home", "welcome", "drawer", "signin", "verify", "code"]], ["Tap <b>Not now</b> on the offer", ["enroll"]], ["Overview opens. Tap the <b>profile settings</b> icon", ["done"]], ["Tap <b>Manage biometric login</b>", ["account"]], ["Biometric login is OFF", ["settings"]]],
-      expect: "No biometric key is created. The offer doesn't show again; it's only in Manage biometric login." },
+      steps: [["Sign in with email, password and code", ["lock", "home", "welcome", "drawer", "signin", "verify", "code"]], ["Tap <b>Not now</b> on the offer", ["enroll"]], ["Message: @Bio is off for Freedom. Tap <b>Continue</b>", ["skipped"]], ["Overview opens. Tap the <b>profile settings</b> icon", ["done"]], ["Tap <b>Manage biometric login</b>", ["account"]], ["Biometric login is OFF", ["settings"]]],
+      expect: "A message says @Bio is off for Freedom and where to turn it on. No biometric key is created. The offer doesn't show again; it's only in Manage biometric login." },
     { id: "denied", group: "Turn on", title: "iOS: Face ID permission denied", start: FIRST, offer: true, ios: true,
       steps: [["Sign in with email, password and code", ["lock", "home", "welcome", "drawer", "signin", "verify", "code"]], ["Tap <b>Turn on Face ID</b>", ["enroll"]], ["Tap <b>Don't Allow</b> on the iOS alert", ["permission"]], ["Read the message, then tap <b>Continue</b>", ["denied"]], ["Tap the <b>profile settings</b> icon → <b>Manage biometric login</b>", ["done", "account"]], ["Biometric login is OFF. Tap the toggle", ["settings"]], ["Message: allow Face ID for Freedom. Tap <b>Go to Settings</b>", ["os-modal"]], ["Phone Settings: turn on <b>Face ID</b> for Freedom, then go back to Freedom", ["os"]], ["Tap the toggle again and confirm with one scan", ["settings"]], ["Message: @Bio login is enabled. Tap <b>Got it</b>. The toggle is ON", ["bio-on"]]],
       expect: "iOS only (Android has no permission prompt). App explains how to allow Face ID. Later, tapping the OFF toggle opens a message with a button to Settings › Freedom; once allowed, the toggle turns on with one scan." },
@@ -587,7 +587,6 @@
   $("again-other").addEventListener("click", () => { state.email = ""; go("signin"); });
   $("again-cancel").addEventListener("click", () => go("welcome"));
   $("again-back").addEventListener("click", () => $("again-cancel").click());
-  $("again-clear").addEventListener("click", () => $("again-other").click());
 
   /* ---------- Biometric prompt (simulated) ---------- */
   let purpose = null;
@@ -796,7 +795,12 @@
       ok: "Continue", cancel: false, onOk: () => (state.route === "settings" ? prepSettings() : go("done")) });
   }
   $("enroll-back").addEventListener("click", () => $("enroll-skip").click());
-  $("enroll-skip").addEventListener("click", () => { state.offer = false; go("done"); later(() => toast("You can turn it on in Manage biometric login"), 400); });
+  $("enroll-skip").addEventListener("click", () => {
+    state.offer = false;
+    emit("skipped");
+    dialog({ title: `${BioName()} is off for Freedom`, msg: "You can turn it on anytime in Profile settings › Manage biometric login.",
+      ok: "Continue", cancel: false, onOk: () => go("done") });
+  });
 
   /* ---------- Overview header, tab bar, Shop drawer, My Account ---------- */
   const ICO = {
