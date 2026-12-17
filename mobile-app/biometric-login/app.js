@@ -57,7 +57,7 @@
     if (!step) return;
     step.innerHTML = state.platform === "ios"
       ? `Tap <b>From ${email ? "Mail" : "Messages"}</b> above the keypad`
-      : email ? "Tap the <b>From Gmail</b> code above the keypad" : "Tap <b>Allow</b> to share the text with Freedom";
+      : `Tap <b>From ${email ? "email" : "Messages"}</b> above the keypad`;
   }
 
   /* ---------- Routing ---------- */
@@ -74,7 +74,6 @@
     clearTimers();
     hideBanner(true);
     closeKeypad(true);
-    $("consent").hidden = true;
 
     const screen = route === "drawer" ? "welcome" : route;
     const back = prev && ORDER.indexOf(route) < ORDER.indexOf(prev);
@@ -230,7 +229,7 @@
   /* ---------- 5. Code entry + autofill ---------- */
   const codeInput = $("code");
   const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
-  const sourceLabel = () => (state.channel !== "email" ? "Messages" : state.platform === "android" ? "Gmail" : "Mail");
+  const sourceLabel = () => (state.channel !== "email" ? "Messages" : state.platform === "android" ? "email" : "Mail");
 
   function setCodeValue(v) {
     codeInput.value = v;
@@ -249,7 +248,6 @@
   function startCode() {
     clearTimers();
     hideBanner(true);
-    $("consent").hidden = true;
     state.code = newCode();
     state.delivered = false;
     state.attempts = 0;
@@ -260,7 +258,6 @@
     $("code-error").hidden = true;
     $("code-submit").disabled = false;
     $("code-dest").textContent = state.channel === "email" ? maskEmail(state.email) : "********94";
-    $("device").classList.toggle("email-code", state.channel === "email");
     setCodeStep();
     resetSuggestion();
     later(openKeypad, 350);
@@ -275,20 +272,12 @@
       title: "Freedom Mobile",
       text: isEmail ? `Mail · ${emailText(state.code)}` : smsText(state.code),
     });
-    if (state.platform === "ios" || isEmail) {
-      $("qt-from").textContent = `From ${sourceLabel()}`;
-      $("qt-code").textContent = state.code;
-      $("qt-suggest").disabled = false;
-      $("qt-suggest").classList.remove("new");
-      void $("qt-suggest").offsetWidth;
-      $("qt-suggest").classList.add("new");
-    } else if (!isEmail) {
-      later(() => {
-        $("consent-msg").textContent = smsText(state.code);
-        closeKeypad();
-        $("consent").hidden = false;
-      }, 1100);
-    }
+    $("qt-from").textContent = `From ${sourceLabel()}`;
+    $("qt-code").textContent = state.code;
+    $("qt-suggest").disabled = false;
+    $("qt-suggest").classList.remove("new");
+    void $("qt-suggest").offsetWidth;
+    $("qt-suggest").classList.add("new");
   }
 
   function resetSuggestion() {
@@ -303,7 +292,7 @@
     hideBanner();
     setCodeValue(state.code);
     $("code-field").classList.add("autofilled");
-    $("code-ok-text").textContent = source === "consent" ? "Code filled from your text message" : `Code filled from ${sourceLabel()}`;
+    $("code-ok-text").textContent = `Code filled from ${sourceLabel()}`;
     $("code-ok").hidden = false;
     $("code-error").hidden = true;
     later(() => submitCode(), 650);
@@ -362,8 +351,6 @@
     startCode();
   });
   $("qt-suggest").addEventListener("click", () => { if (!$("qt-suggest").disabled) autofill("quicktype"); });
-  $("consent-allow").addEventListener("click", () => { $("consent").hidden = true; autofill("consent"); });
-  $("consent-deny").addEventListener("click", () => { $("consent").hidden = true; openKeypad(); });
 
   document.addEventListener("keydown", (e) => {
     if (state.route !== "code" || $("keypad").hidden) return;
@@ -374,7 +361,7 @@
   document.querySelectorAll("#keypad [data-key]").forEach((b) => b.addEventListener("click", () => typeKey(b.dataset.key)));
 
   function openKeypad() {
-    if (state.route !== "code" || !$("consent").hidden || state.attempts >= MAX_ATTEMPTS) return;
+    if (state.route !== "code" || state.attempts >= MAX_ATTEMPTS) return;
     $("code-field").classList.add("focus");
     placeCaret();
     const k = $("keypad");
@@ -496,7 +483,7 @@
   const BioName = () => (state.platform === "ios" ? "Face ID" : "Fingerprint");
   const steps = () => scn.steps.filter((x) => !x[2] || x[2] === state.platform);
   const fill = (t) => t
-    .replace("@code", state.platform === "ios" ? "Tap <b>From Messages</b> / <b>From Mail</b> above the keypad" : "Tap <b>Allow</b> (text) or the <b>From Gmail</b> code")
+    .replace("@code", state.platform === "ios" ? "Tap <b>From Messages</b> / <b>From Mail</b> above the keypad" : "Tap <b>From Messages</b> / <b>From email</b> above the keypad")
     .replace("@Prompt", state.platform === "ios" ? "Face ID" : "The fingerprint prompt")
     .replace("@Fail", state.platform === "ios" ? "Tap <b>Not recognized</b>, then <b>Cancel</b> on the iOS alert" : "Tap <b>Not recognized</b>, then <b>Cancel</b>")
     .replace(/@Bio/g, bioName());
