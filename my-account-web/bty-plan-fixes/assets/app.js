@@ -1,14 +1,52 @@
 (function () {
   "use strict";
 
+  /* Plan setups. Prices and dates are sample data. */
   var PLANS = {
-    p20: { name: "By The Year 5G+ Nationwide 20GB", gb: 20, price: 129 }
+    yearly: {
+      label: "Yearly",
+      name: "By The Year 5G+ Nationwide 20GB",
+      cardName: "By The Year 5G+<br>Nationwide 20GB",
+      price: 129,
+      per: "year", perShort: "/year",
+      amountLabel: "Yearly Amount",
+      adj: "yearly",
+      freq: "Once a year", freqShort: "Yearly",
+      term: { activation: "Jan. 15, 2026", renewal: "Jan. 15, 2027", nextPayment: "Jan. 13, 2027" },
+      data: { title: "Freedom Nationwide + US + Mexico", help: "Data included with your plan, for use in Canada, the US and Mexico.", used: 8, total: 20,
+              reset: "Jan. 15, 2027", resetHelp: "Your data allotment resets when your yearly plan renews." },
+      roam: { used: 10, total: 60 }
+    },
+    sixmonth: {
+      label: "6 Month",
+      name: "6 Month 5G+ Canada-U.S. 15GB per month",
+      cardName: "6 Month 5G+ Canada-U.S.<br>15GB per month",
+      price: 150,
+      per: "6 months", perShort: "/6 months",
+      amountLabel: "6-Month Amount",
+      adj: "6-month",
+      freq: "Every 6 months", freqShort: "Every 6 months",
+      term: { activation: "Oct. 15, 2026", renewal: "Apr. 15, 2027", nextPayment: "Apr. 13, 2027" },
+      data: { title: "Nationwide and US Data", help: "Data included with your plan, for use in Canada and the US.", used: 6, total: 15,
+              reset: "Jan. 15, 2027", resetHelp: "Your 15GB renews every month. Your plan and Auto Pay renew every 6 months." },
+      roam: null
+    },
+    monthly: {
+      label: "Monthly",
+      name: "Total Freedom 125GB + Roam Beyond 5GB",
+      cardName: "Total Freedom 125GB +<br>Roam Beyond 5GB",
+      price: 65,
+      per: "month", perShort: "/mo.",
+      amountLabel: "Monthly Amount",
+      adj: "monthly",
+      freq: "Once a month", freqShort: "Monthly",
+      term: { activation: "Sep. 15, 2026", renewal: "Jan. 15, 2027", nextPayment: "Jan. 13, 2027" },
+      data: { title: "Freedom Nationwide + US + Mexico", help: "Data included with your plan, for use in Canada, the US and Mexico.", used: 42, total: 125,
+              reset: "Jan. 15, 2027", resetHelp: "Your data allotment resets when your monthly plan renews." },
+      roam: { used: 1, total: 5 }
+    }
   };
-  var TERM = {
-    activation: "Jan. 15, 2026",
-    renewal: "Jan. 15, 2027",
-    nextPayment: "Jan. 13, 2027"
-  };
+  var TERM;
   var LINE = "(604) 210-0534";
   var CARD = "Visa - xxxx 1000";
   var TOPUP_MIN = 5;
@@ -17,15 +55,16 @@
   var params = new URLSearchParams(location.search);
   var state = {
     ap: params.get("ap") === "on",
+    plan: PLANS[params.get("plan")] ? params.get("plan") : "yearly",
     apAmount: null,
     flash: null,
     topup: null,
     device: params.get("view") === "mobile" || (!params.get("view") && window.innerWidth < 600) ? "mobile" : "desktop"
   };
+  TERM = plan().term;
   state.apAmount = plan().price;
 
-  function plan() { return PLANS.p20; }
-  function usage() { return { used: 8, total: 20 }; }
+  function plan() { return PLANS[state.plan]; }
   function money(n) { return "$" + Number(n).toFixed(2); }
   function parseMoney(v) {
     var n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
@@ -66,15 +105,15 @@
     return (
       '<div class="field-row">' +
         '<label class="field chg" data-note="Auto-filled with plan price · editable" id="' + prefix + '-amount-field">' +
-          '<span class="f-label">Yearly Amount (before taxes)</span>' +
+          '<span class="f-label">' + p.amountLabel + " (before taxes)</span>" +
           '<span class="money"><span>$</span><input id="' + prefix + '-amount" inputmode="decimal" autocomplete="off" value="' + Number(value).toFixed(2) + '" aria-describedby="' + prefix + '-amount-hint ' + prefix + '-amount-err"></span>' +
         "</label>" +
         '<div class="field chg" data-note="Replaces the monthly date picker">' +
           '<span class="f-label">Payment frequency</span>' +
-          '<span class="ro-val">Once a year</span>' +
+          '<span class="ro-val">' + p.freq + "</span>" +
         "</div>" +
       "</div>" +
-      '<p class="hint" id="' + prefix + '-amount-hint">Minimum ' + money(p.price) + ", the yearly price of your " + p.name + " plan.</p>" +
+      '<p class="hint" id="' + prefix + '-amount-hint">Minimum ' + money(p.price) + ", the " + p.adj + " price of your " + p.name + " plan.</p>" +
       '<p class="err" id="' + prefix + '-amount-err" role="alert" hidden></p>' +
       '<div class="field-row ro-row chg" data-note="Read-only: dates come from the plan term">' +
         '<div class="field"><span class="f-label">Renewal date ' + lock() + '</span><span class="ro-val">' + TERM.renewal + "</span></div>" +
@@ -92,8 +131,8 @@
     var v = parseMoney(input.value);
     var min = plan().price;
     var msg = "";
-    if (v === null) msg = "Enter a yearly Auto Pay amount.";
-    else if (v < min) msg = "Enter an amount of at least " + money(min) + " to cover your yearly plan renewal. Auto Pay can’t be set up for less than your plan price.";
+    if (v === null) msg = "Enter an Auto Pay amount.";
+    else if (v < min) msg = "Enter an amount of at least " + money(min) + " to cover your plan renewal. Auto Pay can’t be set up for less than your plan price.";
     err.textContent = msg;
     err.hidden = !msg;
     hint.hidden = !!msg;
@@ -156,15 +195,15 @@
 
   function apLineTable(amount) {
     return (
-      '<table class="line-table wide chg" data-note="Yearly amount + system-set payment date">' +
-        lineRows([["Line", LINE], ["Auto Pay", apPill(true)], ["Amount", money(amount)], ["Frequency", "Yearly"], ["Next payment", TERM.nextPayment]]) +
+      '<table class="line-table wide chg" data-note="Plan-term amount + system-set payment date">' +
+        lineRows([["Line", LINE], ["Auto Pay", apPill(true)], ["Amount", money(amount)], ["Frequency", plan().freqShort], ["Next payment", TERM.nextPayment]]) +
       "</table>"
     );
   }
 
   /* ---------- Data card (Overview + Usage) ---------- */
   function dataCard() {
-    var u = usage();
+    var u = plan().data;
     var pct = Math.round((u.used / u.total) * 100);
     var remaining = u.total - u.used;
     return (
@@ -178,16 +217,19 @@
   }
 
   function resetLine() {
-    return '<p class="reset chg" data-note="New: reset date (Figma comment)">Data resets on <b>' + TERM.renewal + "</b> " + help("Your data allotment resets when your yearly plan renews.") + "</p>";
+    return '<p class="reset chg" data-note="New: reset date (Figma comment)">Data resets on <b>' + plan().data.reset + "</b> " + help(plan().data.resetHelp) + "</p>";
   }
 
   function roamSection() {
+    var r = plan().roam;
+    if (!r) return "";
+    var pct = Math.round((r.used / r.total) * 100);
     return (
       '<h2 class="section-title data-title">Roam Beyond Data ' + help("Data for use in Roam Beyond destinations.") + "</h2>" +
       '<div class="grid-2"><div class="card data-card">' +
-        '<p class="data-big">10GB <small>used / 60GB total</small></p>' +
-        '<div class="bar" style="margin-top:18px" role="progressbar" aria-valuenow="17" aria-valuemin="0" aria-valuemax="100" aria-label="Roam Beyond data used"><span style="width:17%"></span></div>' +
-        '<div class="data-foot"><p><b>17%</b> of total data used</p>' + resetLine() + '</div>' +
+        '<p class="data-big">' + r.used + "GB <small>used / " + r.total + "GB total</small></p>" +
+        '<div class="bar" style="margin-top:18px" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Roam Beyond data used"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="data-foot"><p><b>' + pct + "%</b> of total data used</p>" + resetLine() + "</div>" +
       "</div><div></div></div>"
     );
   }
@@ -196,23 +238,23 @@
   function viewOverview() {
     var p = plan();
     var apRows = state.ap
-      ? '<div class="chg" data-note="Yearly amount"><dt>Auto Top Up Amount: ' + help("Charged once a year to your saved card.") + "</dt><dd>" + money(state.apAmount) + '<span class="kv-sub">per year</span></dd></div>' +
+      ? '<div class="chg" data-note="Amount per plan term"><dt>Auto Top Up Amount: ' + help("Charged to your saved card when your plan renews.") + "</dt><dd>" + money(state.apAmount) + '<span class="kv-sub">per ' + p.per + "</span></dd></div>" +
         '<div class="chg" data-note="System-set date (2 days before renewal)"><dt>Auto Top Up Date:</dt><dd>' + TERM.nextPayment + '<span class="kv-sub">2 days before renewal</span></dd></div>'
-      : "<div><dt>Auto Top Up: " + help("Set up Auto Pay to renew your yearly plan automatically.") + '</dt><dd><a class="link" href="#/autopay/setup">Activate Now</a></dd></div>';
+      : "<div><dt>Auto Top Up: " + help("Set up Auto Pay to renew your plan automatically.") + '</dt><dd><a class="link" href="#/autopay/setup">Activate Now</a></dd></div>';
     return (
       '<div class="card topup-card">' +
         '<div class="tu-amt"><p class="tu-label">Top-Up Amount</p><p class="tu-price">' + money(p.price) + '</p><p class="tu-due">Due on: ' + TERM.renewal + "</p></div>" +
         '<dl class="kv">' + apRows + "<div><dt>Account Balance:</dt><dd>$0.00</dd></div></dl>" +
         '<div class="tu-cta"><a class="btn" href="#/topup">Top Up Now</a>' + (state.ap ? '<a class="link-plain" href="#/autopay/manage">Manage Auto Pay</a>' : "") + "</div>" +
       "</div>" +
-      '<h2 class="section-title data-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
+      '<h2 class="section-title data-title">' + plan().data.title + " " + help(plan().data.help) + "</h2>" +
       '<div class="grid-2">' + dataCard() +
         '<div class="card link-list"><a href="#/usage">View All Usage Details' + chev + '</a><a href="#/overview">Add a One-Time Pass' + chev + "</a></div>" +
       "</div>" +
       roamSection() +
       '<h2 class="section-title">My Services</h2><p class="section-sub">Optional copy dolor sit amet, consectetur adipiscing elit.</p>' +
       '<div class="grid-3">' +
-        '<div class="card svc"><p class="svc-eyebrow">My Plan</p><p class="svc-title">' + p.name.replace("By The Year 5G+ ", "By The Year 5G+<br>") + '</p><p class="svc-price">$' + p.price + "<small>/year</small></p>" +
+        '<div class="card svc"><p class="svc-eyebrow">My Plan</p><p class="svc-title">' + p.cardName + '</p><p class="svc-price">$' + p.price + "<small>" + p.perShort + "</small></p>" +
           '<div class="svc-foot"><p>' + "Activation Date: " + TERM.activation + '</p><a class="btn btn-block" href="#/overview">View Plan Details</a></div></div>' +
         '<div class="card svc"><p class="svc-eyebrow">My Device</p><p class="svc-title">You brought your own phone</p><div class="svc-foot"><p>You may be eligible for a hardware upgrade.</p><a class="btn btn-block" href="#/overview">Shop Devices</a></div></div>' +
         '<div class="card svc"><p class="svc-eyebrow">My Lines</p><p class="svc-title">You have 1 line(s) on your account</p><div class="svc-foot"><p>You are ineligible to add a line at this time.</p><a class="btn btn-block" href="#/overview">View Profile</a></div></div>' +
@@ -225,7 +267,7 @@
   function viewUsage() {
     return (
       '<div class="card hero"><h2>View Your Usage</h2><p>Up-to-date usage details for your current billing cycle.</p></div>' +
-      '<h2 class="section-title data-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
+      '<h2 class="section-title data-title">' + plan().data.title + " " + help(plan().data.help) + "</h2>" +
       '<div class="grid-2">' +
         dataCard() +
         '<div class="card link-list"><a href="#/usage">View Usage History' + chev + '</a><a href="#/usage">View Coverage Map' + chev + '</a><a href="#/usage">Add a One-Time Pass' + chev + '</a><a href="#/overview">View Plan Details' + chev + '</a><a href="#/usage">Compare Your Usage' + chev + "</a></div>" +
@@ -240,10 +282,10 @@
   function viewBilling() {
     var p = plan();
     var rows = "<div><dt>Account Balance:</dt><dd>$0.00</dd></div>" +
-      (state.ap ? '<div class="chg" data-note="Yearly amount"><dt>Autopay Amount</dt><dd>' + money(state.apAmount) + " / year</dd></div>" : "");
+      (state.ap ? '<div class="chg" data-note="Amount per plan term"><dt>Autopay Amount</dt><dd>' + money(state.apAmount) + " / " + p.per + "</dd></div>" : "");
     var status = state.ap
       ? '<p class="bill-status chg" data-note="System-set withdrawal date">Auto Pay enabled. Payment will be withdrawn ' + TERM.nextPayment + ". " + help(RULE_PLAIN) + "</p>"
-      : '<p class="bill-status">Auto Pay disabled. ' + help("Set up Auto Pay to renew your yearly plan automatically.") + "</p>";
+      : '<p class="bill-status">Auto Pay disabled. ' + help("Set up Auto Pay to renew your plan automatically.") + "</p>";
     return (
       '<div class="card hero"><h2>Your Billing Details</h2><p>Up-to-date billing details for your current billing cycle.</p></div>' +
       '<h2 class="section-title" style="margin-top:44px">Your Latest Bill</h2>' +
@@ -257,7 +299,7 @@
       '<div class="card col-main" style="max-width:none;width:65%"><p style="margin:0;font-size:15px">My Device</p><p style="margin:0;font-size:22px">You brought your own phone</p>' +
         '<div class="device"><div class="phone-art"></div><div><b>Want To Upgrade Your Device?</b><br>Check out our latest devices and learn more about how our convenient long-term payment plan could help you.<br><a class="btn" style="margin-top:12px;min-height:38px" href="#/billing">Shop all our newest devices</a></div></div></div>' +
       '<h2 class="section-title" style="margin-top:44px">Payment History</h2>' +
-      '<div style="width:65%"><div class="card table-card"><table><thead><tr><th>Date</th><th>Confirmation #</th><th>Payment Amount</th></tr></thead><tbody><tr><td>' + TERM.activation + "</td><td>P40001500749</td><td>" + money(taxes(129).total) + '</td></tr></tbody></table></div><p class="more-link"><a href="#/billing">View more payment history</a></p></div>' +
+      '<div style="width:65%"><div class="card table-card"><table><thead><tr><th>Date</th><th>Confirmation #</th><th>Payment Amount</th></tr></thead><tbody><tr><td>' + TERM.activation + "</td><td>P40001500749</td><td>" + money(taxes(p.price).total) + '</td></tr></tbody></table></div><p class="more-link"><a href="#/billing">View more payment history</a></p></div>' +
       '<h2 class="section-title" style="margin-top:36px">Your Adjustment History</h2><div class="card small-card" style="width:65%">No adjustment history.</div>'
     );
   }
@@ -414,10 +456,10 @@
         billingDetails() + '<hr class="rule">';
     var apBlock = state.ap
       ? '<div class="ap-on-note chg" data-note="New: Auto Pay summary instead of setup">' + help("Auto Pay").replace(">?<", ">i<") +
-        "<span>Auto Pay is on. <b>" + money(state.apAmount) + "</b> will be withdrawn on <b>" + TERM.nextPayment + "</b> for your yearly renewal. <a href=\"#/autopay/manage\">Manage Auto Pay</a></span></div>"
-      : '<div class="optional-box chg" data-note="Updated: yearly amount, no date picker">' +
-          "<h4>Optional: Set up Auto Pay " + help("Auto Pay pays your yearly renewal automatically.") + "</h4>" +
-          '<p class="lead">To activate Auto Pay, confirm the yearly amount below and check the box.</p>' +
+        "<span>Auto Pay is on. <b>" + money(state.apAmount) + "</b> will be withdrawn on <b>" + TERM.nextPayment + "</b> for your plan renewal. <a href=\"#/autopay/manage\">Manage Auto Pay</a></span></div>"
+      : '<div class="optional-box chg" data-note="Updated: plan-term amount, no date picker">' +
+          "<h4>Optional: Set up Auto Pay " + help("Auto Pay pays your plan renewal automatically.") + "</h4>" +
+          '<p class="lead">To activate Auto Pay, confirm the amount below and check the box.</p>' +
           apFields("tuap", state.topup.apAmount) +
           '<label class="check"><input type="checkbox" id="tu-ap"' + (state.topup.setupAp ? " checked" : "") + "><span>I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card for all the lines that I setup for auto pay.</span></label>" +
         "</div>";
@@ -426,9 +468,9 @@
         '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + LINE + "</p></div>" +
         payBlock +
         "<h3>Payment Amount</h3>" +
-        '<p style="margin:0;font-size:12.5px;line-height:1.7"><b>Payment Due Date:</b> ' + TERM.renewal + " " + help("Your yearly renewal date.") +
+        '<p style="margin:0;font-size:12.5px;line-height:1.7"><b>Payment Due Date:</b> ' + TERM.renewal + " " + help("Your plan renewal date.") +
           "<br><b>Available Balance:</b> $0.00 " + help("Funds already on your account.") +
-          "<br><b>Top-up Amount:</b> " + money(p.price) + " " + help("Your yearly plan price.") + "</p>" +
+          "<br><b>Top-up Amount:</b> " + money(p.price) + " " + help("Your plan price.") + "</p>" +
         '<p style="font-size:12.5px;margin:10px 0 18px">Choose an amount between $' + TOPUP_MIN + " and $" + TOPUP_MAX + ". You are still required to pay the full amount due by " + TERM.renewal + "</p>" +
         '<label class="field" id="tu-amount-field" style="max-width:50%"><span class="f-label">Amount (before taxes)</span><span class="money"><span>$</span><input id="tu-amount" inputmode="decimal" value="' + (state.topup.amount ? state.topup.amount.toFixed(2) : "") + '"></span></label>' +
         '<p class="err" id="tu-amount-err" role="alert" hidden></p>' +
@@ -448,7 +490,7 @@
     var apSection = t.setupAp
       ? '<hr class="rule"><div class="chg" data-note="Version with Auto Pay setup (Figma comment)">' +
           '<h3 class="center" style="margin-top:0">Auto Pay</h3><p class="review-lead" style="margin-bottom:14px">Auto Pay will be activated with the details below.</p>' +
-          '<dl class="sum spaced"><div><dt>Yearly Amount (before taxes):</dt><dd>' + money(t.apAmount) + "</dd></div><div><dt>Payment frequency:</dt><dd>Once a year</dd></div><div><dt>Renewal date:</dt><dd>" + TERM.renewal + "</dd></div><div><dt>Next scheduled payment:</dt><dd>" + TERM.nextPayment + "</dd></div></dl>" +
+          '<dl class="sum spaced"><div><dt>' + plan().amountLabel + " (before taxes):</dt><dd>" + money(t.apAmount) + "</dd></div><div><dt>Payment frequency:</dt><dd>" + plan().freq + "</dd></div><div><dt>Renewal date:</dt><dd>" + TERM.renewal + "</dd></div><div><dt>Next scheduled payment:</dt><dd>" + TERM.nextPayment + "</dd></div></dl>" +
           '<div style="max-width:420px;margin:18px auto 0">' + alertBanner() + "</div>" +
         "</div>"
       : "";
@@ -617,6 +659,8 @@
     document.querySelectorAll("[data-device]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-device") === state.device)); });
     var q = new URLSearchParams();
     q.set("ap", state.ap ? "on" : "off");
+    q.set("plan", state.plan);
+    document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-plan") === state.plan)); });
     if (state.device === "mobile") q.set("view", "mobile");
     if (document.body.classList.contains("show-changes")) q.set("changes", "1");
     history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
@@ -630,6 +674,13 @@
     if (!e.target.closest("#m-section-menu")) toggleSectionMenu(false);
     var dev = e.target.closest("[data-device]");
     if (dev) { state.device = dev.getAttribute("data-device"); syncControls(); window.scrollTo(0, 0); return; }
+    var pl = e.target.closest("[data-plan]");
+    if (pl) {
+      state.plan = pl.getAttribute("data-plan");
+      TERM = plan().term;
+      state.apAmount = plan().price; state.topup = null;
+      render(); return;
+    }
     var ap = e.target.closest("[data-ap]");
     if (ap) {
       state.ap = ap.getAttribute("data-ap") === "on";

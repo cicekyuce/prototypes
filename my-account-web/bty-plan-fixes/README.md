@@ -4,20 +4,28 @@ Interactive prototype for the By-the-Year (BTY) plan fixes in Freedom My Account
 Source designs: Figma "By-The-Year Plan Fixes" (existing screens, comments, alert banner, BRD note).
 SingleView is out of scope.
 
+A **Plan** toggle shows the same Auto Pay setup for three prepaid plan types:
+
+| Plan | Example | Auto Pay amount / frequency | Data resets |
+|---|---|---|---|
+| Yearly | By The Year 5G+ Nationwide 20GB ($129/year) | Yearly Amount, once a year | At yearly renewal |
+| 6 Month | 6 Month 5G+ Canada-U.S. 15GB per month ($150/6 months) | 6-Month Amount, every 6 months | Every month (15GB), separate from the 6-month Auto Pay |
+| Monthly | Total Freedom 125GB + Roam Beyond 5GB ($65/mo.) | Monthly Amount, once a month | At monthly renewal |
+
 ## What changes
 
-1. **Auto Pay follows the plan term, not the month**
-   - Amount field is **Yearly Amount (before taxes)**, auto-filled with the plan price and editable
+1. **Auto Pay follows the plan term**
+   - Amount field is labelled by term (**Yearly / 6-Month / Monthly Amount (before taxes)**), auto-filled with the plan price and editable
      (Set Up Auto Pay, Manage Auto Pay > Edit, Top Up > Optional: Set up Auto Pay).
    - Customers **can no longer pick an Auto Pay date**. The monthly "Nth of the month" picker is
-     replaced by read-only **Payment frequency: Once a year**, **Renewal date** and
+     replaced by read-only **Payment frequency** (Once a year / Every 6 months / Once a month), **Renewal date** and
      **Next scheduled payment** (2 days before renewal, previous business day if weekend/holiday).
    - The yellow withdrawal-rule banner (Figma `Alert-desktop`) shows wherever the customer reviews
      Auto Pay details: Set Up, Edit, Top Up optional setup, Top Up Review (with Auto Pay).
    - BRD: an amount below the plan price blocks setup with an inline error; an amount equal or above
      is saved and applied to the next renewal.
    - Consent box copy is plan-agnostic (no "yearly" / "monthly"), so it works for all plans.
-   - Overview, Billing Details, Manage Auto Pay and confirmations show the amount **per year** and the
+   - Overview, Billing Details, Manage Auto Pay and confirmations show the amount **per plan term** and the
      system-set withdrawal date (Billing matches the new "Auto Pay ON" Figma screen:
      "Auto Pay enabled. Payment will be withdrawn …").
 2. **Data display**
@@ -29,17 +37,19 @@ SingleView is out of scope.
 
 ## Prototype controls
 
-Top bar: Auto Pay Off/On, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
+Top bar: Auto Pay Off/On, Plan Yearly/6 Month/Monthly, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
  dropdown instead of tabs, full-width buttons, stacked tables, accordion footer), **Highlight changes** (dashed outline +
-label on every new or changed element). State is in the URL: `?ap=on|off&view=mobile&changes=1` (phones under 600px open in Mobile by default).
+label on every new or changed element). State is in the URL: `?ap=on|off&plan=yearly|sixmonth|monthly&view=mobile&changes=1` (phones under 600px open in Mobile by default).
 
 Routes: `#/overview`, `#/usage`, `#/billing`, `#/autopay/setup|success|manage|edit|disable|disabled`,
 `#/topup`, `#/topup/pay`, `#/topup/review`, `#/topup/review-ap`, `#/topup/success`, `#/topup/success-ap`.
 
 ## Sample data and assumptions (to verify)
 
-- Term: activated Jan. 15, 2026, renews Jan. 15, 2027, Auto Pay withdrawal Jan. 13, 2027.
-- Plan: By The Year 5G+ Nationwide 20GB, $129/year, 8GB used.
+- Yearly: activated Jan. 15, 2026, renews Jan. 15, 2027, Auto Pay withdrawal Jan. 13, 2027, 8GB of 20GB used.
+- 6 Month: activated Oct. 15, 2026, renews Apr. 15, 2027, Auto Pay withdrawal Apr. 13, 2027; 6GB of 15GB used, data resets Jan. 15, 2027. No Roam Beyond card.
+- Monthly: activated Sep. 15, 2026, renews Jan. 15, 2027, Auto Pay withdrawal Jan. 13, 2027; 42GB of 125GB + 1GB of 5GB Roam Beyond used.
+- 6 Month ($150) and Monthly ($65) prices are placeholders.
 - No maximum Auto Pay amount is enforced (Top Up keeps its $5–$200 range).
 - Taxes in Top Up use PST 7% + GST 5% (matches the existing $10.00 → $11.20 screens).
 
