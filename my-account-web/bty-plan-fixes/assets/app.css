@@ -377,3 +377,18 @@ body.is-mobile { background: #d5d9df; }
 .is-mobile .tu-cta { justify-items: stretch; text-align: center; }
 .is-mobile .tu-cta .btn { width: 100%; }
 .is-mobile .tu-cta .link-plain { justify-content: center; }
+
+/* Line dropdown (Top Up step 1) — matches existing "Choose a Line" control */
+.cselect { position: relative; max-width: 60%; margin: 22px 0 22px; }
+.cselect-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px 8px; background: transparent; border: 0; border-bottom: 1px solid #111; font-size: 14px; letter-spacing: .06em; text-align: left; cursor: pointer; }
+.cselect-btn:focus-visible { outline: 3px solid rgba(21,107,163,.35); outline-offset: 2px; }
+.cselect.is-open .cselect-btn { border: 1.5px solid #111; border-radius: 4px; padding: 12px 10px 10px; }
+.cselect.has-error .cselect-btn { border-bottom-color: var(--error); }
+.cselect-caret { width: 12px; height: 18px; flex: none; }
+.cselect-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 10; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #c8c8c8; font-size: 14px; }
+.cselect-list[hidden] { display: none; }
+.cselect-list li { padding: 2px 8px; cursor: pointer; line-height: 1.6; }
+.cselect-list li[aria-selected="true"] { background: #c8c8c8; color: #fff; }
+.cselect-list li:hover, .cselect-list li:focus { background: #c8c8c8; color: #fff; outline: none; }
+.cselect + .err { margin-top: -14px; }
+.is-mobile .cselect { max-width: none; }

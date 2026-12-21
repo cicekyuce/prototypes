@@ -360,17 +360,45 @@
     return { amount: amount || null, setupAp: !!withAp, apAmount: plan().price, newCard: !state.ap };
   }
 
+  var caret2 = '<svg class="cselect-caret" viewBox="0 0 16 24" fill="none" stroke="#db5c05" stroke-width="1.6" aria-hidden="true"><polyline points="3 9 8 4 13 9"/><polyline points="3 15 8 20 13 15"/></svg>';
+
+  function lineSelect() {
+    var opts = [["", "Choose a Line"], ["1", LINE]];
+    var current = state.topupLine || "";
+    return (
+      '<div class="cselect" id="tu-line-field">' +
+        '<button class="cselect-btn" type="button" id="tu-line-btn" data-action="line-toggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="tu-line-list" aria-label="Phone number">' +
+          '<span>' + (current ? LINE : "Choose a Line") + "</span>" + caret2 + "</button>" +
+        '<ul class="cselect-list" id="tu-line-list" role="listbox" aria-label="Choose a Line" hidden>' +
+          opts.map(function (o) {
+            return '<li role="option" tabindex="0" data-action="line-pick" data-line="' + o[0] + '" aria-selected="' + (o[0] === current) + '">' + o[1] + "</li>";
+          }).join("") +
+        "</ul>" +
+      "</div>" +
+      '<p class="err" id="tu-line-err" role="alert" hidden>Please choose a line.</p>'
+    );
+  }
+
+  function toggleLineList(open) {
+    var list = document.getElementById("tu-line-list");
+    if (!list) return;
+    list.hidden = !open;
+    document.getElementById("tu-line-btn").setAttribute("aria-expanded", String(open));
+    document.getElementById("tu-line-field").classList.toggle("is-open", open);
+    if (open) (list.querySelector("[aria-selected=true]") || list.firstChild).focus();
+  }
+
   function viewTopup() {
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Top Up Now</h2><p>Paying online is the fastest way to pay your bill. Just choose your phone number, how you’d like to pay, and hit “Continue”.</p></div>' +
         "<h3>Phone number</h3>" +
-        '<label class="field" id="tu-line-field" style="max-width:60%;margin-top:22px"><span class="sr-only">Choose a Line</span><select id="tu-line"><option value="">Choose a Line</option><option value="1" selected>' + LINE + "</option></select></label>" +
+        lineSelect() +
         '<hr class="rule">' +
         "<h3>Payment Method</h3><p class=\"lead\">Choose how you would like to pay</p>" +
         '<label class="check compact" style="margin-bottom:10px"><input type="radio" name="tu-method" checked style="border-radius:3px"><span>Credit Card</span></label>' +
         '<label class="check compact"><input type="radio" name="tu-method" style="border-radius:3px"><span>Top Up Code</span></label>' +
-        '<div class="btn-stack"><a class="btn" href="#/topup/pay">Continue</a><a class="btn btn-outline" href="#/overview">Cancel</a></div>' +
+        '<div class="btn-stack"><button class="btn" type="button" data-action="topup-continue">Continue</button><a class="btn btn-outline" href="#/overview">Cancel</a></div>' +
       "</div>"
     );
   }
@@ -457,6 +485,21 @@
   /* ---------- Actions ---------- */
   var actions = {
     print: function () { window.print(); },
+    "line-toggle": function () { toggleLineList(document.getElementById("tu-line-list").hidden); },
+    "line-pick": function (el) {
+      state.topupLine = el.getAttribute("data-line");
+      document.querySelector("#tu-line-btn span").textContent = el.textContent;
+      document.querySelectorAll("#tu-line-list li").forEach(function (li) { li.setAttribute("aria-selected", String(li === el)); });
+      if (state.topupLine) { document.getElementById("tu-line-err").hidden = true; document.getElementById("tu-line-field").classList.remove("has-error"); }
+      toggleLineList(false);
+      document.getElementById("tu-line-btn").focus();
+    },
+    "topup-continue": function () {
+      var ok = !!state.topupLine;
+      document.getElementById("tu-line-err").hidden = ok;
+      document.getElementById("tu-line-field").classList.toggle("has-error", !ok);
+      if (ok) go("/topup/pay"); else document.getElementById("tu-line-btn").focus();
+    },
     "setup-confirm": function () {
       var amt = validateApAmount("setup");
       var ok = validateConsent("setup-consent");
@@ -534,6 +577,7 @@
     }
     if (path === "/topup/pay" && !state.topup) state.topup = topupDefaults(false);
     if (path === "/topup") state.topup = topupDefaults(false);
+    if (path === "/topup" && (lastPath || "").indexOf("/topup") !== 0) state.topupLine = "";
     app.innerHTML = route.view();
     if (path !== "/autopay/manage") state.flash = null;
     document.querySelectorAll("#tabs a").forEach(function (a) {
@@ -580,7 +624,8 @@
 
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-action]");
-    if (a && actions[a.getAttribute("data-action")]) { e.preventDefault(); actions[a.getAttribute("data-action")](); return; }
+    if (a && actions[a.getAttribute("data-action")]) { e.preventDefault(); actions[a.getAttribute("data-action")](a); return; }
+    if (!e.target.closest(".cselect")) toggleLineList(false);
     if (e.target.closest("#m-section-btn")) { toggleSectionMenu(sectionMenu.hidden); return; }
     if (!e.target.closest("#m-section-menu")) toggleSectionMenu(false);
     var dev = e.target.closest("[data-device]");
@@ -597,6 +642,15 @@
   showChanges.checked = params.get("changes") === "1";
   document.body.classList.toggle("show-changes", showChanges.checked);
   showChanges.addEventListener("change", function () { document.body.classList.toggle("show-changes", showChanges.checked); syncControls(); });
+
+  document.addEventListener("keydown", function (e) {
+    var li = e.target.closest && e.target.closest("#tu-line-list li");
+    if (e.key === "Escape" && document.getElementById("tu-line-list") && !document.getElementById("tu-line-list").hidden) { toggleLineList(false); document.getElementById("tu-line-btn").focus(); return; }
+    if (!li) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); actions["line-pick"](li); }
+    else if (e.key === "ArrowDown" && li.nextElementSibling) { e.preventDefault(); li.nextElementSibling.focus(); }
+    else if (e.key === "ArrowUp" && li.previousElementSibling) { e.preventDefault(); li.previousElementSibling.focus(); }
+  });
 
   window.addEventListener("hashchange", render);
   render();
