@@ -48,8 +48,11 @@
   };
   var TERM;
   var LINE = "(604) 210-0534";
-  var LINE2 = "(604) 210-0587";
-  var LINE2_PLAN = "sixmonth";
+  /* Extra lines in the multi-line scenario. Line 1 follows the Plan toggle. */
+  var EXTRA_LINES = {
+    "2": { number: "(604) 210-0587", plan: "sixmonth", apDefault: false },
+    "3": { number: "(604) 210-0612", plan: "monthly", apDefault: true }
+  };
   var CARD = "Visa - xxxx 1000";
   var TOPUP_MIN = 5;
   var TOPUP_MAX = 200;
@@ -62,27 +65,37 @@
     flash: null,
     topup: null,
     multi: params.get("lines") === "multi",
-    l2: { ap: false, apAmount: null },
+    extra: {},
     editLine: "1",
     device: params.get("view") === "mobile" || (!params.get("view") && window.innerWidth < 600) ? "mobile" : "desktop"
   };
   TERM = plan().term;
   state.apAmount = plan().price;
 
-  state.l2.apAmount = PLANS[LINE2_PLAN].price;
+  resetExtraLines();
+
+  /* Auto Pay toggle On = default scenario (extra lines use their default); Off = every line off. */
+  function resetExtraLines() {
+    Object.keys(EXTRA_LINES).forEach(function (id) {
+      var x = EXTRA_LINES[id];
+      state.extra[id] = { ap: state.ap && x.apDefault, apAmount: PLANS[x.plan].price };
+    });
+  }
 
   function plan() { return PLANS[state.plan]; }
 
-  /* Line 1 uses the Plan toggle; line 2 (multi-line only) is a 6 Month plan with Auto Pay off by default. */
   function lineInfo(id) {
-    return id === "2"
-      ? { id: "2", number: LINE2, plan: PLANS[LINE2_PLAN], ap: state.l2.ap, apAmount: state.l2.apAmount }
+    var x = EXTRA_LINES[id];
+    return x
+      ? { id: id, number: x.number, plan: PLANS[x.plan], ap: state.extra[id].ap, apAmount: state.extra[id].apAmount }
       : { id: "1", number: LINE, plan: plan(), ap: state.ap, apAmount: state.apAmount };
   }
-  function lines() { return state.multi ? [lineInfo("1"), lineInfo("2")] : [lineInfo("1")]; }
+  function lines() {
+    return state.multi ? ["1"].concat(Object.keys(EXTRA_LINES)).map(lineInfo) : [lineInfo("1")];
+  }
   function anyAp() { return lines().some(function (l) { return l.ap; }); }
   function setLineAp(id, on, amount) {
-    var target = id === "2" ? state.l2 : state;
+    var target = EXTRA_LINES[id] ? state.extra[id] : state;
     target.ap = on;
     if (amount !== undefined && amount !== null) target.apAmount = amount;
   }
@@ -208,7 +221,7 @@
   }
 
   function lineCell(l) {
-    return '<span class="line-cell">' + l.number + (state.multi ? '<span class="line-plan">' + l.plan.name + "</span>" : "") + "</span>";
+    return '<span class="line-cell">' + l.number + "</span>";
   }
 
   /* Auto Pay table: one row per line. opts.edit adds an Edit link per row; opts.allOff shows every line OFF. */
@@ -483,7 +496,7 @@
   }
 
   /* ---------- Top Up flow ---------- */
-  function tuLine() { return lineInfo(state.multi && state.topupLine === "2" ? "2" : "1"); }
+  function tuLine() { return lineInfo(state.multi && EXTRA_LINES[state.topupLine] ? state.topupLine : "1"); }
 
   function topupDefaults(withAp, amount) {
     return { amount: amount || null, setupAp: !!withAp, apAmount: tuLine().plan.price };
@@ -677,8 +690,7 @@
     },
     "disable-confirm": function () {
       if (!validateConsent("disable-consent")) return;
-      setLineAp("1", false);
-      setLineAp("2", false);
+      lines().forEach(function (l) { setLineAp(l.id, false); });
       go("/autopay/disabled");
     },
     "topup-pay": function () {
@@ -800,7 +812,7 @@
     var ln = e.target.closest("[data-lines]");
     if (ln) {
       state.multi = ln.getAttribute("data-lines") === "multi";
-      state.l2 = { ap: false, apAmount: PLANS[LINE2_PLAN].price };
+      resetExtraLines();
       state.editLine = "1"; state.topupLine = ""; state.topup = null; state.flash = null;
       render(); return;
     }
@@ -815,7 +827,7 @@
     if (ap) {
       state.ap = ap.getAttribute("data-ap") === "on";
       state.apAmount = plan().price; state.topup = null;
-      state.l2 = { ap: false, apAmount: PLANS[LINE2_PLAN].price };
+      resetExtraLines();
       render(); return;
     }
   });

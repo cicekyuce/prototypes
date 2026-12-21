@@ -13,9 +13,10 @@ A **Plan** toggle shows the same Auto Pay setup for three prepaid plan types:
 | Monthly | Total Freedom 125GB + Roam Beyond 5GB ($65/mo.) | Monthly Amount, once a month | At monthly renewal |
 
 A **Lines** toggle switches between a single-line and a multi-line account. Multi-line adds
-(604) 210-0587 on the 6 Month plan with Auto Pay **OFF**:
+(604) 210-0587 on the 6 Month plan with Auto Pay **OFF** and (604) 210-0612 on the Monthly plan
+with Auto Pay **ON**. In multi-line, the Auto Pay toggle On = this default scenario, Off = every line off.
 
-- Manage Auto Pay lists every line (Prepaid Line(s) / Auto Pay ON-OFF / Amount / Frequency /
+- Manage Auto Pay lists every line, without plan names (Prepaid Line(s) / Auto Pay ON-OFF / Amount / Frequency /
   Next payment) with an **Edit** link per line. Editing an OFF line adds it to Auto Pay with the
   saved card; Remove Autopay on one line only removes that line.
 - Set Up Auto Pay shows one block per line (checkbox, amount, frequency and dates from that
