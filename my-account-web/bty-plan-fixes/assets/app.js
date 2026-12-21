@@ -266,13 +266,11 @@
 
   function viewApSetup() {
     if (state.ap) return viewApManage();
-    var p = plan();
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Set Up Auto Pay</h2><p>Update your Auto Pay settings for the line(s) below.</p></div>' +
         cardForm(false) +
         '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + LINE + "</span></div>" +
-        '<p class="info-line chg" data-note="Plan + term context">' + help("Your plan") + "<span>Your <b>" + p.name + "</b> plan renews once a year on <b>" + TERM.renewal + "</b>. Auto Pay pays your yearly renewal automatically.</span></p>" +
         apFields("setup", state.apAmount) +
         consent("setup-consent", "I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card the amount above <b>once a year</b>, on the scheduled payment date, for all the lines that I set up for Auto Pay.", "Copy: yearly, not monthly") +
         '<hr class="rule">' + billingDetails() +
