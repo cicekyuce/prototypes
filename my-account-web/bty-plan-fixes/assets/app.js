@@ -153,11 +153,15 @@
     return '<div class="print"><button type="button" data-action="print">Print ' + printer + "</button></div>";
   }
 
-  function apLineTable(amount, statusLabel) {
+  function apPill(on) {
+    return '<span class="ap-pill ' + (on ? "is-on" : "is-off") + '">' + (on ? "ON" : "OFF") + "</span>";
+  }
+
+  function apLineTable(amount) {
     return (
       '<table class="line-table wide chg" data-note="Yearly amount + system-set payment date">' +
-        "<thead><tr><th>Line</th><th>Status</th><th>Amount</th><th>Frequency</th><th>Next payment</th></tr></thead>" +
-        "<tbody><tr><td>" + LINE + '</td><td class="status">' + (statusLabel || "Setup") + "</td><td>" + money(amount) + "</td><td>Yearly</td><td>" + TERM.nextPayment + "</td></tr></tbody>" +
+        "<thead><tr><th>Line</th><th>Auto Pay</th><th>Amount</th><th>Frequency</th><th>Next payment</th></tr></thead>" +
+        "<tbody><tr><td>" + LINE + "</td><td>" + apPill(true) + "</td><td>" + money(amount) + "</td><td>Yearly</td><td>" + TERM.nextPayment + "</td></tr></tbody>" +
       "</table>"
     );
   }
@@ -336,7 +340,7 @@
         '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
         '<hr class="rule" style="margin:20px 0">' +
         '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' +
-        '<div class="edit-head"><table class="line-table" style="margin:0;max-width:260px"><thead><tr><th>Line</th><th>Status</th></tr></thead><tbody><tr><td>' + LINE + '</td><td class="status">Setup</td></tr></tbody></table>' +
+        '<div class="edit-head"><table class="line-table" style="margin:0;max-width:260px"><thead><tr><th>Line</th><th>Auto Pay</th></tr></thead><tbody><tr><td>' + LINE + "</td><td>" + apPill(true) + '</td></tr></tbody></table>' +
           '<a class="edit-btn" href="#/autopay/manage">Cancel ' + closeX + "</a></div>" +
         apFields("edit", state.apAmount) +
         consent("edit-consent", "I provide consent to Freedom Mobile to automatically charge my saved credit card with the amount above <b>once a year</b>, 2 days before my renewal date.", "Copy: yearly, not every month") +
@@ -365,6 +369,7 @@
         '<div class="flow-head"><h2>Manage Auto Payment</h2></div>' + bigCheck +
         '<p class="done-title">You’re All Set!</p><p class="done-sub">Auto payment is now disabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798213</dd></div></dl>' +
+        '<table class="line-table" style="max-width:340px"><thead><tr><th>Line</th><th>Auto Pay</th></tr></thead><tbody><tr><td>' + LINE + "</td><td>" + apPill(false) + "</td></tr></tbody></table>" +
         '<p class="fine">Print this confirmation for your records. You can always reactivate Auto Pay from the Overview or Billing page.</p>' +
         '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"

@@ -307,3 +307,6 @@ body.show-changes .chg[data-note]::before {
 .data-head .section-title { margin: 0; font-size: 28px; }
 .data-reset { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #333; }
 .data-reset .help { background: var(--blue); }
+.ap-pill { display: inline-block; min-width: 46px; padding: 3px 12px; border-radius: 999px; color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; text-align: center; line-height: 1.4; }
+.ap-pill.is-on { background: #1e8a3a; }
+.ap-pill.is-off { background: #4a4a4a; }
