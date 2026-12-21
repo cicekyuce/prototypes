@@ -305,7 +305,7 @@
   }
 
   function resetLine() {
-    return '<p class="reset chg" data-note="New: reset date (Figma comment)">Data resets on <b>' + plan().data.reset + "</b> " + help(plan().data.resetHelp) + "</p>";
+    return '<p class="reset chg" data-note="New: reset date">Data resets on <b>' + plan().data.reset + "</b> " + help(plan().data.resetHelp) + "</p>";
   }
 
   function roamSection() {
@@ -654,7 +654,7 @@
     var L = tuLine();
     var p = L.plan;
     var apSection = t.setupAp
-      ? '<hr class="rule"><div class="chg" data-note="Version with Auto Pay setup (Figma comment)">' +
+      ? '<hr class="rule"><div class="chg" data-note="Version with Auto Pay setup">' +
           '<h3 class="center" style="margin-top:0">Auto Pay</h3><p class="review-lead" style="margin-bottom:14px">Auto Pay will be activated with the details below.</p>' +
           '<dl class="sum spaced"><div><dt>' + p.amountLabel + " (before taxes):</dt><dd>" + money(t.apAmount) + "</dd></div><div><dt>Payment frequency:</dt><dd>" + p.freq + "</dd></div><div><dt>Renewal date:</dt><dd>" + p.term.renewal + "</dd></div><div><dt>Next scheduled payment:</dt><dd>" + p.term.nextPayment + "</dd></div></dl>" +
           '<div style="max-width:420px;margin:18px auto 0">' + alertBanner() + "</div>" +
