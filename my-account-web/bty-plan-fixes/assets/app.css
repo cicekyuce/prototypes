@@ -91,7 +91,6 @@ button, input, select { font: inherit; color: inherit; }
 .section-title { font-size: 24px; font-weight: 400; margin: 36px 0 16px; display: flex; align-items: center; gap: 8px; }
 .section-sub { margin: -10px 0 18px; font-size: 13px; color: var(--muted); }
 .help { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #444; color: #fff; font-size: 11px; font-weight: 700; cursor: help; flex: none; }
-.help-o { background: var(--orange); }
 .hero { text-align: center; padding: 30px 32px; }
 .hero h2 { margin: 0 0 6px; font-size: 26px; font-weight: 400; }
 .hero p { margin: 0; font-size: 13px; color: var(--muted); }

@@ -53,8 +53,8 @@
   function alertBanner(text, note) {
     return '<div class="alert chg" data-note="' + (note || "New: withdrawal rule banner") + '" role="note">' + infoIcon + "<p style=\"margin:0\">" + (text || RULE_TEXT) + "</p></div>";
   }
-  function help(title, orange) {
-    return '<span class="help' + (orange ? " help-o" : "") + '" title="' + title + '" aria-label="' + title + '" tabindex="0">' + (orange ? "i" : "?") + "</span>";
+  function help(title) {
+    return '<span class="help" title="' + title + '" aria-label="' + title + '" tabindex="0">?</span>";
   }
   function lock() {
     return '<span class="ro-lock" title="Set automatically from your plan">(set by your plan)</span>';
@@ -242,8 +242,8 @@
     var rows = "<div><dt>Account Balance:</dt><dd>$0.00</dd></div>" +
       (state.ap ? '<div class="chg" data-note="Yearly amount"><dt>Autopay Amount</dt><dd>' + money(state.apAmount) + " / year</dd></div>" : "");
     var status = state.ap
-      ? '<p class="bill-status chg" data-note="System-set withdrawal date">Auto Pay enabled. Payment will be withdrawn ' + TERM.nextPayment + ". " + help(RULE_PLAIN, true) + "</p>"
-      : '<p class="bill-status">Auto Pay disabled. ' + help("Set up Auto Pay to renew your yearly plan automatically.", true) + "</p>";
+      ? '<p class="bill-status chg" data-note="System-set withdrawal date">Auto Pay enabled. Payment will be withdrawn ' + TERM.nextPayment + ". " + help(RULE_PLAIN) + "</p>"
+      : '<p class="bill-status">Auto Pay disabled. ' + help("Set up Auto Pay to renew your yearly plan automatically.") + "</p>";
     return (
       '<div class="card hero"><h2>Your Billing Details</h2><p>Up-to-date billing details for your current billing cycle.</p></div>' +
       '<h2 class="section-title" style="margin-top:44px">Your Latest Bill</h2>' +
