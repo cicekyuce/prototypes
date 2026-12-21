@@ -322,7 +322,7 @@
         '<div class="edit-head"><table class="line-table" style="margin:0;max-width:260px">' + lineRows([["Line", LINE], ["Auto Pay", apPill(true)]]) + "</table>" +
           '<a class="edit-btn" href="#/autopay/manage">Cancel ' + closeX + "</a></div>" +
         apFields("edit", state.apAmount) +
-        consent("edit-consent", "I provide consent to Freedom Mobile to automatically charge my saved credit card with the amount above <b>once a year</b>, 2 days before my renewal date.", "Copy: yearly, not every month") +
+        consent("edit-consent", "I provide consent to Freedom Mobile to automatically charge my saved credit card with the amount above on the scheduled payment date.") +
         '<div class="btn-stack" style="margin-top:20px"><button class="btn" type="button" data-action="edit-save">Save Changes</button><a class="btn btn-outline" href="#/autopay/disable">Remove Autopay</a></div>' +
       "</div>"
     );
@@ -336,7 +336,7 @@
         '<h3 class="center" style="margin-top:0">Disable Auto Pay</h3>' +
         '<p class="lead center">You will receive a text or email before your renewal date. Please top up by <b>' + TERM.renewal + "</b> to keep your services active.</p>" +
         '<p class="blue-note">| If Digital Discount is applied to your account, it will be removed.</p>' +
-        consent("disable-consent", "By disabling Auto Pay, I accept that I will be responsible for paying for my yearly plan before each renewal date to ensure my services stay active.", "Copy: yearly renewal") +
+        consent("disable-consent", "By disabling Auto Pay, I accept that I will be responsible for paying for my services before the due date to ensure they stay active.") +
         '<div class="btn-stack" style="margin-top:20px"><button class="btn" type="button" data-action="disable-confirm">Disable Auto Pay</button><a class="btn btn-outline" href="#/autopay/manage">Cancel</a></div>' +
       "</div>"
     );
@@ -419,7 +419,7 @@
           "<h4>Optional: Set up Auto Pay " + help("Auto Pay pays your yearly renewal automatically.") + "</h4>" +
           '<p class="lead">To activate Auto Pay, confirm the yearly amount below and check the box.</p>' +
           apFields("tuap", state.topup.apAmount) +
-          '<label class="check"><input type="checkbox" id="tu-ap"' + (state.topup.setupAp ? " checked" : "") + "><span>Save this credit card and use Auto Pay; the amount above will be charged <b>once a year</b> to the same card used for this top up, on the lines that I set up for Auto Pay.</span></label>" +
+          '<label class="check"><input type="checkbox" id="tu-ap"' + (state.topup.setupAp ? " checked" : "") + "><span>I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card for all the lines that I setup for auto pay.</span></label>" +
         "</div>";
     return (
       '<div class="card flow">' +

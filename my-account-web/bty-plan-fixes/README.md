@@ -16,7 +16,7 @@ SingleView is out of scope.
      Auto Pay details: Set Up, Edit, Top Up optional setup, Top Up Review (with Auto Pay).
    - BRD: an amount below the plan price blocks setup with an inline error; an amount equal or above
      is saved and applied to the next renewal.
-   - Consent / disable copy says "once a year" instead of "every month".
+   - Consent box copy is plan-agnostic (no "yearly" / "monthly"), so it works for all plans.
    - Overview, Billing Details, Manage Auto Pay and confirmations show the amount **per year** and the
      system-set withdrawal date (Billing matches the new "Auto Pay ON" Figma screen:
      "Auto Pay enabled. Payment will be withdrawn …").
