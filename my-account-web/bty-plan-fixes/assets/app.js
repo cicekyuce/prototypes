@@ -184,6 +184,17 @@
     );
   }
 
+  function roamSection() {
+    return (
+      '<h2 class="section-title">Roam Beyond Data ' + help("Data for use in Roam Beyond destinations.") + "</h2>" +
+      '<div class="grid-2"><div class="card data-card">' +
+        '<p class="data-big">10GB <small>used / 60GB total</small></p>' +
+        '<div class="bar" style="margin-top:18px" role="progressbar" aria-valuenow="17" aria-valuemin="0" aria-valuemax="100" aria-label="Roam Beyond data used"><span style="width:17%"></span></div>' +
+        '<div class="data-foot"><p><b>17%</b> of total data used</p></div>' +
+      "</div><div></div></div>"
+    );
+  }
+
   /* ---------- Views ---------- */
   function viewOverview() {
     var p = plan();
@@ -197,10 +208,11 @@
         '<dl class="kv">' + apRows + "<div><dt>Account Balance:</dt><dd>$0.00</dd></div></dl>" +
         '<div class="tu-cta"><a class="btn" href="#/topup">Top Up Now</a>' + (state.ap ? '<a class="link-plain" href="#/autopay/manage">Manage Auto Pay</a>' : "") + "</div>" +
       "</div>" +
-      '<h2 class="section-title">Freedom Nationwide Data ' + help("Data included with your active plan.") + "</h2>" +
+      '<h2 class="section-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
       '<div class="grid-2">' + dataCard() +
         '<div class="card link-list"><a href="#/usage">View All Usage Details' + chev + '</a><a href="#/overview">Add a One-Time Pass' + chev + "</a></div>" +
       "</div>" +
+      roamSection() +
       '<h2 class="section-title">My Services</h2><p class="section-sub">Optional copy dolor sit amet, consectetur adipiscing elit.</p>' +
       '<div class="grid-3">' +
         '<div class="card svc"><p class="svc-eyebrow">My Plan</p><p class="svc-title">' + p.name.replace("By The Year 5G+ ", "By The Year 5G+<br>") + '</p><p class="svc-price">$' + p.price + "<small>/year</small></p>" +
@@ -221,7 +233,7 @@
       : "<tr><td>" + PLANS.p20.name + ' <span class="tag">Active</span></td><td>' + TERM.activation + " – " + TERM.renewal + "</td><td>" + u.used + "GB</td></tr>";
     return (
       '<div class="card hero"><h2>View Your Usage</h2><p>Up-to-date usage details for your current billing cycle.</p></div>' +
-      '<h2 class="section-title">Freedom Nationwide Data ' + help("Data included with your active plan.") + "</h2>" +
+      '<h2 class="section-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
       '<div class="grid-2">' +
         "<div>" + dataCard() +
           '<div class="card chg" data-note="New: one allotment per term, by plan" style="margin-top:16px">' +
@@ -233,6 +245,7 @@
         "</div>" +
         '<div class="card link-list"><a href="#/usage">View Usage History' + chev + '</a><a href="#/usage">View Coverage Map' + chev + '</a><a href="#/usage">Add a One-Time Pass' + chev + '</a><a href="#/overview">View Plan Details' + chev + '</a><a href="#/usage">Compare Your Usage' + chev + "</a></div>" +
       "</div>" +
+      roamSection() +
       '<div class="usage-row" style="margin-top:8px"><div><h2 class="section-title">Talk</h2><div class="card small-card">You have no talk usage to report</div></div>' +
       '<div><h2 class="section-title">Text</h2><div class="card small-card">You have no text usage to report</div></div></div>' +
       '<h2 class="section-title">Roaming</h2><div class="card col-main" style="padding:30px 32px"><h3 style="margin:0 0 6px;font-size:22px;font-weight:400">Nothing to report as of yet</h3><p style="margin:0 0 16px;font-size:13px">All of our plans include flexible roaming data options. Planning on travelling? Consider purchasing a One-Time Pass.</p><a class="btn" href="#/usage">View One-Time Passes</a></div>'
