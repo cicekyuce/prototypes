@@ -186,19 +186,14 @@
         '<p class="data-big chg" data-note="Single entitlement: active plan only">' + u.used + "GB <small>used / " + u.total + "GB total</small></p>" +
         '<p class="data-sub">Full Speed Data</p>' +
         '<div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Data used"><span style="width:' + pct + '%"></span></div>' +
-        '<div class="data-foot"><p><b>' + pct + "%</b> of total data used · <b>" + remaining + "GB</b> remaining</p></div>" +
+        '<div class="data-foot"><p><b>' + pct + "%</b> of total data used · <b>" + remaining + "GB</b> remaining</p>" + resetLine() + "</div>" +
         changeNote +
       "</div>"
     );
   }
 
-  function dataHeader() {
-    return (
-      '<div class="data-head chg" data-note="New: one reset date for all data">' +
-        '<h2 class="section-title">Your Data</h2>' +
-        '<p class="data-reset">' + help("Your data allotments reset when your yearly plan renews.").replace(">?<", ">i<") + "<span>All data resets on <b>" + TERM.renewal + "</b>, when your plan renews.</span></p>" +
-      "</div>"
-    );
+  function resetLine() {
+    return '<p class="reset chg" data-note="New: reset date (Figma comment)">Data resets on <b>' + TERM.renewal + "</b> " + help("Your data allotment resets when your yearly plan renews.") + "</p>";
   }
 
   function roamSection() {
@@ -207,7 +202,7 @@
       '<div class="grid-2"><div class="card data-card">' +
         '<p class="data-big">10GB <small>used / 60GB total</small></p>' +
         '<div class="bar" style="margin-top:18px" role="progressbar" aria-valuenow="17" aria-valuemin="0" aria-valuemax="100" aria-label="Roam Beyond data used"><span style="width:17%"></span></div>' +
-        '<div class="data-foot"><p><b>17%</b> of total data used</p></div>' +
+        '<div class="data-foot"><p><b>17%</b> of total data used</p>' + resetLine() + '</div>' +
       "</div><div></div></div>"
     );
   }
@@ -225,7 +220,6 @@
         '<dl class="kv">' + apRows + "<div><dt>Account Balance:</dt><dd>$0.00</dd></div></dl>" +
         '<div class="tu-cta"><a class="btn" href="#/topup">Top Up Now</a>' + (state.ap ? '<a class="link-plain" href="#/autopay/manage">Manage Auto Pay</a>' : "") + "</div>" +
       "</div>" +
-      dataHeader() +
       '<h2 class="section-title data-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
       '<div class="grid-2">' + dataCard() +
         '<div class="card link-list"><a href="#/usage">View All Usage Details' + chev + '</a><a href="#/overview">Add a One-Time Pass' + chev + "</a></div>" +
@@ -246,7 +240,6 @@
   function viewUsage() {
     return (
       '<div class="card hero"><h2>View Your Usage</h2><p>Up-to-date usage details for your current billing cycle.</p></div>' +
-      dataHeader() +
       '<h2 class="section-title data-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
       '<div class="grid-2">' +
         dataCard() +

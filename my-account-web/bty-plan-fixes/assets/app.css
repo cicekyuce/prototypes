@@ -301,12 +301,6 @@ body.show-changes .chg[data-note]::before {
 @media print {
   .proto-bar, .site-header, .tabs, .site-footer, .terms-bar, .acct { display: none; }
 }
-
-/* Shared data header (one reset date for all data allotments) */
-.data-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin: 36px 0 -14px; }
-.data-head .section-title { margin: 0; font-size: 28px; }
-.data-reset { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #333; }
-.data-reset .help { background: var(--blue); }
 .ap-pill { display: inline-block; min-width: 46px; padding: 3px 12px; border-radius: 999px; color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; text-align: center; line-height: 1.4; }
 .ap-pill.is-on { background: #1e8a3a; }
 .ap-pill.is-off { background: #4a4a4a; }
@@ -343,8 +337,6 @@ body.is-mobile { background: #d5d9df; }
 .is-mobile .card { padding: 24px 20px; }
 .is-mobile .topup-card { gap: 18px; }
 .is-mobile .section-title { font-size: 21px; margin-top: 28px; }
-.is-mobile .data-head { flex-direction: column; align-items: flex-start; margin-bottom: -10px; }
-.is-mobile .data-head .section-title { font-size: 24px; }
 .is-mobile .data-big { font-size: 26px; }
 .is-mobile .svc { min-height: 0; }
 .is-mobile .svc-foot { margin-top: 18px; }
