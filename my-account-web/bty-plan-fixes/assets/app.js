@@ -238,8 +238,8 @@
   function viewOverview() {
     var p = plan();
     var apRows = state.ap
-      ? '<div class="chg" data-note="Amount per plan term"><dt>Auto Top Up Amount: ' + help("Charged to your saved card when your plan renews.") + "</dt><dd>" + money(state.apAmount) + '<span class="kv-sub">per ' + p.per + "</span></dd></div>" +
-        '<div class="chg" data-note="System-set date (2 days before renewal)"><dt>Auto Top Up Date:</dt><dd>' + TERM.nextPayment + '<span class="kv-sub">2 days before renewal</span></dd></div>'
+      ? '<div class="chg" data-note="Amount per plan term"><dt>Auto Top Up Amount: ' + help("Charged to your saved card when your plan renews.") + "</dt><dd>" + money(state.apAmount) + " / " + p.per + "</dd></div>" +
+        '<div class="chg" data-note="System-set date (2 days before renewal)"><dt>Auto Top Up Date:</dt><dd>' + TERM.nextPayment + "</dd></div>"
       : "<div><dt>Auto Top Up: " + help("Set up Auto Pay to renew your plan automatically.") + '</dt><dd><a class="link" href="#/autopay/setup">Activate Now</a></dd></div>';
     return (
       '<div class="card topup-card">' +
