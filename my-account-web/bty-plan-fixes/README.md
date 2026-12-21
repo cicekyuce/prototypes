@@ -33,8 +33,9 @@ SingleView is out of scope.
 
 ## Prototype controls
 
-Top bar: Auto Pay Off/On, Plan 20GB / Changed 20GB → 40GB, **Highlight changes** (dashed outline +
-label on every new or changed element). State is in the URL: `?ap=on|off&plan=p20|change&changes=1`.
+Top bar: Auto Pay Off/On, Plan 20GB / Changed 20GB → 40GB, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
+ dropdown instead of tabs, full-width buttons, stacked tables, accordion footer), **Highlight changes** (dashed outline +
+label on every new or changed element). State is in the URL: `?ap=on|off&plan=p20|change&view=mobile&changes=1` (phones under 600px open in Mobile by default).
 
 Routes: `#/overview`, `#/usage`, `#/billing`, `#/autopay/setup|success|manage|edit|disable|disabled`,
 `#/topup`, `#/topup/pay`, `#/topup/review`, `#/topup/review-ap`, `#/topup/success`, `#/topup/success-ap`.

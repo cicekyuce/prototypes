@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prepaid By The Year Plan Fixes | Freedom Mobile</title>
-<link rel="stylesheet" href="assets/app.css?v=20261221h">
+<link rel="stylesheet" href="assets/app.css?v=20261221j">
 </head>
 <body>
 <div class="proto-bar" role="region" aria-label="Prototype controls">
@@ -25,10 +25,18 @@
         <button type="button" role="radio" data-plan="change">Changed 20GB → 40GB</button>
       </div>
     </div>
+    <div class="proto-group">
+      <span class="proto-label">View</span>
+      <div class="seg" role="radiogroup" aria-label="Device">
+        <button type="button" role="radio" data-device="desktop">Desktop</button>
+        <button type="button" role="radio" data-device="mobile">Mobile</button>
+      </div>
+    </div>
     <label class="proto-toggle"><input type="checkbox" id="show-changes"> Highlight changes</label>
   </div>
 </div>
 
+<div class="site" id="site">
 <header class="site-header">
   <div class="topbar">
     <div class="wrap topbar-inner">
@@ -49,9 +57,15 @@
         <a href="#/overview">Special Offers</a>
       </nav>
       <a class="my-freedom" href="#/overview"><span class="mf-icon" aria-hidden="true">i</span>My Freedom <svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+      <button class="m-burger" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
+
+<div class="m-section">
+  <button class="m-section-btn" type="button" id="m-section-btn" aria-expanded="false" aria-controls="m-section-menu"><span id="m-section-label">Overview</span> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+  <nav class="m-section-menu" id="m-section-menu" aria-label="Account sections" hidden></nav>
+</div>
 
 <div class="wrap acct">
   <h1 class="greeting">Hi, Jennifer</h1>
@@ -85,8 +99,17 @@
     <div class="social" aria-hidden="true"><span>f</span><span>◎</span><span>t</span></div>
     <p>© 2026 Videotron Ltd., doing business as Freedom Mobile</p>
   </div>
+  <div class="m-footer">
+    <button type="button">Contact <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <button type="button">Support <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <button type="button">About <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <button type="button">More <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="m-social" aria-hidden="true"><span>f</span><span>◎</span><span>t</span></div>
+    <p>© 2026 Videotron Ltd., doing business as Freedom Mobile</p>
+  </div>
 </footer>
+</div>
 
-<script src="assets/app.js?v=20261221h"></script>
+<script src="assets/app.js?v=20261221j"></script>
 </body>
 </html>

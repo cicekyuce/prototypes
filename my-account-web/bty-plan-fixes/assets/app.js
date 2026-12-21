@@ -24,7 +24,8 @@
     apAmount: null,
     apAdjusted: false,
     flash: null,
-    topup: null
+    topup: null,
+    device: params.get("view") === "mobile" || (!params.get("view") && window.innerWidth < 600) ? "mobile" : "desktop"
   };
   state.apAmount = plan().price;
 
@@ -84,7 +85,7 @@
       "</div>" +
       '<p class="hint" id="' + prefix + '-amount-hint">Minimum ' + money(p.price) + ", the yearly price of your " + p.name + " plan.</p>" +
       '<p class="err" id="' + prefix + '-amount-err" role="alert" hidden></p>' +
-      '<div class="field-row chg" data-note="Read-only: dates come from the plan term">' +
+      '<div class="field-row ro-row chg" data-note="Read-only: dates come from the plan term">' +
         '<div class="field"><span class="f-label">Renewal date ' + lock() + '</span><span class="ro-val">' + TERM.renewal + "</span></div>" +
         '<div class="field"><span class="f-label">Next scheduled payment ' + lock() + '</span><span class="ro-val">' + TERM.nextPayment + "</span></div>" +
       "</div>" +
@@ -157,11 +158,15 @@
     return '<span class="ap-pill ' + (on ? "is-on" : "is-off") + '">' + (on ? "ON" : "OFF") + "</span>";
   }
 
+  function lineRows(cells) {
+    return "<thead><tr>" + cells.map(function (c) { return "<th>" + c[0] + "</th>"; }).join("") + "</tr></thead>" +
+      "<tbody><tr>" + cells.map(function (c) { return '<td><span class="td-label">' + c[0] + "</span>" + c[1] + "</td>"; }).join("") + "</tr></tbody>";
+  }
+
   function apLineTable(amount) {
     return (
       '<table class="line-table wide chg" data-note="Yearly amount + system-set payment date">' +
-        "<thead><tr><th>Line</th><th>Auto Pay</th><th>Amount</th><th>Frequency</th><th>Next payment</th></tr></thead>" +
-        "<tbody><tr><td>" + LINE + "</td><td>" + apPill(true) + "</td><td>" + money(amount) + "</td><td>Yearly</td><td>" + TERM.nextPayment + "</td></tr></tbody>" +
+        lineRows([["Line", LINE], ["Auto Pay", apPill(true)], ["Amount", money(amount)], ["Frequency", "Yearly"], ["Next payment", TERM.nextPayment]]) +
       "</table>"
     );
   }
@@ -322,7 +327,7 @@
         '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
         '<hr class="rule" style="margin:20px 0">' +
         '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' + flash + adjusted +
-        '<div style="display:flex;align-items:flex-end;gap:10px;margin-top:16px">' + apLineTable(state.apAmount) +
+        '<div class="ap-row" style="display:flex;align-items:flex-end;gap:10px;margin-top:16px">' + apLineTable(state.apAmount) +
           '<a class="edit-btn" href="#/autopay/edit">Edit ' + pencil + "</a></div>" +
         '<hr class="rule" style="margin:20px 0">' +
         '<h3 class="center" style="margin-top:0">Remove Card &amp; Disable Auto Pay</h3><p class="lead center">Please note that this change will apply to all lines on your account.</p>' +
@@ -340,7 +345,7 @@
         '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
         '<hr class="rule" style="margin:20px 0">' +
         '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' +
-        '<div class="edit-head"><table class="line-table" style="margin:0;max-width:260px"><thead><tr><th>Line</th><th>Auto Pay</th></tr></thead><tbody><tr><td>' + LINE + "</td><td>" + apPill(true) + '</td></tr></tbody></table>' +
+        '<div class="edit-head"><table class="line-table" style="margin:0;max-width:260px">' + lineRows([["Line", LINE], ["Auto Pay", apPill(true)]]) + "</table>" +
           '<a class="edit-btn" href="#/autopay/manage">Cancel ' + closeX + "</a></div>" +
         apFields("edit", state.apAmount) +
         consent("edit-consent", "I provide consent to Freedom Mobile to automatically charge my saved credit card with the amount above <b>once a year</b>, 2 days before my renewal date.", "Copy: yearly, not every month") +
@@ -369,7 +374,7 @@
         '<div class="flow-head"><h2>Manage Auto Payment</h2></div>' + bigCheck +
         '<p class="done-title">You’re All Set!</p><p class="done-sub">Auto payment is now disabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798213</dd></div></dl>' +
-        '<table class="line-table" style="max-width:340px"><thead><tr><th>Line</th><th>Auto Pay</th></tr></thead><tbody><tr><td>' + LINE + "</td><td>" + apPill(false) + "</td></tr></tbody></table>" +
+        '<table class="line-table" style="max-width:340px">' + lineRows([["Line", LINE], ["Auto Pay", apPill(false)]]) + "</table>" +
         '<p class="fine">Print this confirmation for your records. You can always reactivate Auto Pay from the Overview or Billing page.</p>' +
         '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
@@ -562,18 +567,41 @@
       a.classList.toggle("is-active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    renderSectionMenu(route.tab);
     syncControls();
     if (lastPath !== path) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); }
     lastPath = path;
   }
 
+  var sectionBtn = document.getElementById("m-section-btn");
+  var sectionMenu = document.getElementById("m-section-menu");
+
+  function renderSectionMenu(activeTab) {
+    var html = "";
+    document.querySelectorAll("#tabs a").forEach(function (a) {
+      var on = a.getAttribute("data-tab") === activeTab;
+      if (on) document.getElementById("m-section-label").textContent = a.textContent;
+      html += '<a href="' + a.getAttribute("href") + '"' + (on ? ' class="is-active" aria-current="page"' : "") + ">" + a.innerHTML + "</a>";
+    });
+    sectionMenu.innerHTML = html;
+    toggleSectionMenu(false);
+  }
+
+  function toggleSectionMenu(open) {
+    sectionMenu.hidden = !open;
+    sectionBtn.setAttribute("aria-expanded", String(open));
+  }
+
   /* ---------- Prototype controls ---------- */
   function syncControls() {
     document.querySelectorAll("[data-ap]").forEach(function (b) { b.setAttribute("aria-checked", String((b.getAttribute("data-ap") === "on") === state.ap)); });
+    document.body.classList.toggle("is-mobile", state.device === "mobile");
+    document.querySelectorAll("[data-device]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-device") === state.device)); });
     document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-plan") === state.scenario)); });
     var q = new URLSearchParams();
     q.set("ap", state.ap ? "on" : "off");
     q.set("plan", state.scenario);
+    if (state.device === "mobile") q.set("view", "mobile");
     if (document.body.classList.contains("show-changes")) q.set("changes", "1");
     history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
   }
@@ -581,6 +609,10 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-action]");
     if (a && actions[a.getAttribute("data-action")]) { e.preventDefault(); actions[a.getAttribute("data-action")](); return; }
+    if (e.target.closest("#m-section-btn")) { toggleSectionMenu(sectionMenu.hidden); return; }
+    if (!e.target.closest("#m-section-menu")) toggleSectionMenu(false);
+    var dev = e.target.closest("[data-device]");
+    if (dev) { state.device = dev.getAttribute("data-device"); syncControls(); window.scrollTo(0, 0); return; }
     var ap = e.target.closest("[data-ap]");
     if (ap) {
       state.ap = ap.getAttribute("data-ap") === "on";
