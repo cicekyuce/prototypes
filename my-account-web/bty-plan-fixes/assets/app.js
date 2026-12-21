@@ -54,7 +54,7 @@
     return '<div class="alert chg" data-note="' + (note || "New: withdrawal rule banner") + '" role="note">' + infoIcon + "<p style=\"margin:0\">" + (text || RULE_TEXT) + "</p></div>";
   }
   function help(title) {
-    return '<span class="help" title="' + title + '" aria-label="' + title + '" tabindex="0">?</span>";
+    return '<span class="help" title="' + title + '" aria-label="' + title + '" tabindex="0">?</span>';
   }
   function lock() {
     return '<span class="ro-lock" title="Set automatically from your plan">(set by your plan)</span>';
