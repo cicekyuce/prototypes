@@ -20,8 +20,8 @@ with Auto Pay **ON**. In multi-line, the Auto Pay toggle On = this default scena
 - Manage Auto Pay lists every line, without plan names (Prepaid Line(s) / Auto Pay ON-OFF / Amount / Frequency /
   Next payment) with an **Edit** link per line. Editing an OFF line adds it to Auto Pay with the
   saved card; Remove Autopay on one line only removes that line.
-- Set Up Auto Pay shows one block per line (checkbox, amount, frequency and dates from that
-  line's plan) and one withdrawal banner.
+- Set Up Auto Pay shows one block per line ("Line" + number, then amount, frequency and dates from
+  that line's plan; no checkbox or plan name) and one withdrawal banner. All listed lines are set up.
 - Confirmations list every line; the Set Up confirmation shows a first-payment banner per line.
 - Top Up lets you choose either line; the optional Auto Pay box uses the chosen line's plan.
 
@@ -30,7 +30,7 @@ $85 / $70 / $55, monthly, due Jan. 5, 2027):
 
 - Postpaid lines use the same table (Postpaid Line(s) / Auto Pay / Amount / Frequency / Next payment)
   with **no Edit per line**: Auto Pay is set up and turned off for all postpaid lines together.
-- Set Up Auto Pay adds one "All postpaid lines" checkbox. If prepaid lines already use Auto Pay,
+- Set Up Auto Pay lists the postpaid lines under "Postpaid Lines" (no checkbox). If prepaid lines already use Auto Pay,
   Manage Auto Pay offers "Set Up Auto Pay for Postpaid Lines" (one consent, all lines).
 - **Disable Auto Pay** turns off every line on the account (prepaid and postpaid).
 - Top Up only lists prepaid lines.

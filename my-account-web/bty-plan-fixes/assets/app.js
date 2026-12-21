@@ -395,22 +395,19 @@
   function viewApSetup() {
     if (anyAp()) return viewApManage();
     var linesBlock = state.multi
-      ? '<div class="field" style="margin-bottom:6px"><span class="f-label">Lines</span><p class="lead" style="margin:4px 0 0">Select the lines to add to Auto Pay. Each line follows its own plan term.</p></div>' +
-        lines().map(function (l) {
+      ? lines().map(function (l) {
           return (
             '<div class="line-block chg" data-note="Multi-line: amount and dates per line">' +
-              '<label class="check compact line-pick"><input type="checkbox" id="setup-use-' + l.id + '"' + (l.id === "1" ? " checked" : "") + '><span><b>' + l.number + '</b><span class="line-plan">' + l.plan.name + "</span></span></label>" +
+              '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + l.number + "</span></div>" +
               apFields("setup" + l.id, l.plan.price, l.plan, true) +
             "</div>"
           );
         }).join("") +
         (state.hybrid
           ? '<div class="line-block chg" data-note="Hybrid: all postpaid lines together">' +
-              '<label class="check compact line-pick"><input type="checkbox" id="setup-use-post" checked><span><b>All postpaid lines</b><span class="line-plan">Auto Pay is set up for all your postpaid lines together. Each bill is paid in full on its due date.</span></span></label>' +
-              '<p class="post-list">' + postLines().map(function (p) { return p.number; }).join("<br>") + "</p>" +
+              '<div class="field"><span class="f-label">Postpaid Lines</span><span class="ro-line" style="display:block;margin:4px 0 0">' + postLines().map(function (p) { return p.number; }).join("<br>") + "</span></div>" +
             "</div>"
           : "") +
-        '<p class="err" id="setup-lines-err" role="alert" hidden>Select at least one line to set up Auto Pay.</p>' +
         alertBanner()
       : '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + LINE + "</span></div>" +
         apFields("setup1", state.apAmount);
@@ -716,11 +713,10 @@
       go("/topup/pay");
     },
     "setup-confirm": function () {
-      var chosen = lines().filter(function (l) { return !state.multi || document.getElementById("setup-use-" + l.id).checked; });
-      var post = state.hybrid && document.getElementById("setup-use-post").checked;
-      if (state.multi) document.getElementById("setup-lines-err").hidden = chosen.length > 0 || post;
+      var chosen = lines();
+      var post = state.hybrid;
       var amounts = {};
-      var bad = !chosen.length && !post;
+      var bad = false;
       chosen.forEach(function (l) {
         var a = validateApAmount("setup" + l.id, l.plan);
         if (a === null) bad = true;
