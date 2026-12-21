@@ -99,7 +99,7 @@ button, input, select { font: inherit; color: inherit; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .col-main { max-width: 640px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 28px; border-radius: 999px; background: var(--orange); color: #fff; border: 1px solid var(--orange); text-decoration: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 28px; border-radius: 999px; background: var(--orange); color: #fff; border: 1px solid var(--orange); text-decoration: none; font-size: 14px; font-weight: 700; cursor: pointer; }
 .btn:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
 .btn-outline { background: #fff; color: #333; font-weight: 400; }
 .btn-outline:hover { background: #fff7f1; color: #333; }

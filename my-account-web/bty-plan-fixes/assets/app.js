@@ -58,8 +58,8 @@
   var RULE_TEXT = "We’ll withdraw the funds to pay your bill <b>2 days before the renewal date</b>, adjusted to the <b>previous business day</b> if that date falls on a weekend or bank holiday.";
   var RULE_PLAIN = "We’ll withdraw the funds 2 days before the renewal date, adjusted to the previous business day if that date falls on a weekend or bank holiday.";
 
-  function alertBanner() {
-    return '<div class="alert chg" data-note="New: withdrawal rule banner" role="note">' + infoIcon + "<p style=\"margin:0\">" + RULE_TEXT + "</p></div>";
+  function alertBanner(text, note) {
+    return '<div class="alert chg" data-note="' + (note || "New: withdrawal rule banner") + '" role="note">' + infoIcon + "<p style=\"margin:0\">" + (text || RULE_TEXT) + "</p></div>";
   }
   function help(title, orange) {
     return '<span class="help' + (orange ? " help-o" : "") + '" title="' + title + '" aria-label="' + title + '" tabindex="0">' + (orange ? "i" : "?") + "</span>";
@@ -297,9 +297,9 @@
         '<p class="done-title">Thank You</p><p class="done-sub">Auto Payment is now enabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798207</dd></div><div><dt>Credit Card Used</dt><dd>' + CARD + "</dd></div></dl>" +
         '<div style="max-width:420px;margin:0 auto">' + apLineTable(state.apAmount) + "</div>" +
-        '<p class="fine">Your first Auto Pay payment of <b>' + money(state.apAmount) + "</b> (plus taxes) will be withdrawn on <b>" + TERM.nextPayment + "</b>, 2 days before your renewal date.</p>" +
+        '<div style="max-width:420px;margin:22px auto 0">' + alertBanner("Your first Auto Pay payment of <b>" + money(state.apAmount) + "</b> (plus taxes) will be withdrawn on <b>" + TERM.nextPayment + "</b>, 2 days before your renewal date.", "New: first payment date banner") + "</div>" +
         '<p class="fine">Print this confirmation for your records. You can always come back to <a href="#/autopay/manage">Manage Auto Pay</a> to modify your payment preferences.</p>' +
-        '<div class="btn-stack" style="max-width:180px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
+        '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
     );
   }
@@ -366,7 +366,7 @@
         '<p class="done-title">You’re All Set!</p><p class="done-sub">Auto payment is now disabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798213</dd></div></dl>' +
         '<p class="fine">Print this confirmation for your records. You can always reactivate Auto Pay from the Overview or Billing page.</p>' +
-        '<div class="btn-stack" style="max-width:180px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
+        '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
     );
   }
@@ -465,7 +465,7 @@
         '<dl class="conf" style="margin-bottom:16px"><div><dt>Confirmation #</dt><dd>31798214</dd></div></dl>' +
         amountsList(t) + apDone +
         '<p class="fine">Print this page or view and download your bills form the billing section of the Overview page.</p>' +
-        '<div class="btn-stack" style="max-width:180px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
+        '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
     );
   }
