@@ -403,3 +403,8 @@ body.is-mobile { background: #d5d9df; }
 .is-mobile .line-table.multi tbody td { border-top: 0; }
 .is-mobile .line-table td .edit-btn { margin-left: auto; }
 .is-mobile .line-table .line-cell { text-align: right; }
+
+/* Hybrid (prepaid + postpaid) */
+.post-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.post-section .lead { margin-bottom: 10px; }
+.post-list { margin: -8px 0 18px 50px; font-size: 13px; line-height: 1.5; }

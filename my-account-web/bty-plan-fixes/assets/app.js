@@ -64,7 +64,9 @@
     apAmount: null,
     flash: null,
     topup: null,
-    multi: params.get("lines") === "multi",
+    multi: params.get("lines") === "multi" || params.get("lines") === "hybrid",
+    hybrid: params.get("lines") === "hybrid",
+    postAp: false,
     extra: {},
     editLine: "1",
     device: params.get("view") === "mobile" || (!params.get("view") && window.innerWidth < 600) ? "mobile" : "desktop"
@@ -80,6 +82,20 @@
       var x = EXTRA_LINES[id];
       state.extra[id] = { ap: state.ap && x.apDefault, apAmount: PLANS[x.plan].price };
     });
+    state.postAp = state.ap;
+  }
+
+  /* Hybrid accounts: postpaid lines share one Auto Pay setting (set up / turned off together). Sample bills. */
+  var POSTPAID = [
+    { id: "p1", number: "(604) 210-0745", bill: 85 },
+    { id: "p2", number: "(604) 210-0790", bill: 70 },
+    { id: "p3", number: "(604) 210-0833", bill: 55 }
+  ];
+  var POSTPAID_PLAN = { freqShort: "Monthly", term: { nextPayment: "Jan. 5, 2027" } };
+  function postLines() {
+    return state.hybrid ? POSTPAID.map(function (p) {
+      return { id: p.id, number: p.number, plan: POSTPAID_PLAN, ap: state.postAp, apAmount: p.bill, postpaid: true };
+    }) : [];
   }
 
   function plan() { return PLANS[state.plan]; }
@@ -93,7 +109,7 @@
   function lines() {
     return state.multi ? ["1"].concat(Object.keys(EXTRA_LINES)).map(lineInfo) : [lineInfo("1")];
   }
-  function anyAp() { return lines().some(function (l) { return l.ap; }); }
+  function anyAp() { return lines().some(function (l) { return l.ap; }) || (state.hybrid && state.postAp); }
   function setLineAp(id, on, amount) {
     var target = EXTRA_LINES[id] ? state.extra[id] : state;
     target.ap = on;
@@ -227,7 +243,7 @@
   /* Auto Pay table: one row per line. opts.edit adds an Edit link per row; opts.allOff shows every line OFF. */
   function linesTable(list, opts) {
     opts = opts || {};
-    var first = state.multi ? "Prepaid Line(s)" : "Line";
+    var first = opts.header || (state.multi ? "Prepaid Line(s)" : "Line");
     var heads = [first, "Auto Pay", "Amount", "Frequency", "Next payment"];
     if (opts.edit) heads.push("");
     var body = list.map(function (l) {
@@ -245,7 +261,7 @@
       }).join("") + "</tr>";
     }).join("");
     return (
-      '<table class="line-table wide' + (state.multi ? " multi" : "") + ' chg" data-note="' + (state.multi ? "Multi-line: Auto Pay per line" : "Plan-term amount + system-set payment date") + '">' +
+      '<table class="line-table wide' + (state.multi ? " multi" : "") + ' chg" data-note="' + (opts.header ? "Hybrid: postpaid lines, set up and turned off together" : state.multi ? "Multi-line: Auto Pay per line" : "Plan-term amount + system-set payment date") + '">' +
         "<thead><tr>" + heads.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead>" +
         "<tbody>" + body + "</tbody>" +
       "</table>"
@@ -253,8 +269,8 @@
   }
 
   /* Line + Auto Pay status only (edit header, disabled confirmation). */
-  function statusTable(list, on) {
-    var first = state.multi ? "Prepaid Line(s)" : "Line";
+  function statusTable(list, on, header) {
+    var first = header || (state.multi ? "Prepaid Line(s)" : "Line");
     return (
       '<table class="line-table' + (state.multi ? " multi" : "") + '" style="margin:0;max-width:340px">' +
         "<thead><tr><th>" + first + "</th><th>Auto Pay</th></tr></thead><tbody>" +
@@ -264,6 +280,12 @@
         }).join("") +
       "</tbody></table>"
     );
+  }
+
+  function postTable(opts) {
+    opts = opts || {};
+    opts.header = "Postpaid Line(s)";
+    return linesTable(postLines(), opts);
   }
 
   /* ---------- Data card (Overview + Usage) ---------- */
@@ -322,7 +344,7 @@
         '<div class="card svc"><p class="svc-eyebrow">My Plan</p><p class="svc-title">' + p.cardName + '</p><p class="svc-price">$' + p.price + "<small>" + p.perShort + "</small></p>" +
           '<div class="svc-foot"><p>' + "Activation Date: " + TERM.activation + '</p><a class="btn btn-block" href="#/overview">View Plan Details</a></div></div>' +
         '<div class="card svc"><p class="svc-eyebrow">My Device</p><p class="svc-title">You brought your own phone</p><div class="svc-foot"><p>You may be eligible for a hardware upgrade.</p><a class="btn btn-block" href="#/overview">Shop Devices</a></div></div>' +
-        '<div class="card svc"><p class="svc-eyebrow">My Lines</p><p class="svc-title">You have ' + lines().length + ' line(s) on your account</p><div class="svc-foot"><p>You are ineligible to add a line at this time.</p><a class="btn btn-block" href="#/overview">View Profile</a></div></div>' +
+        '<div class="card svc"><p class="svc-eyebrow">My Lines</p><p class="svc-title">You have ' + (lines().length + postLines().length) + ' line(s) on your account</p><div class="svc-foot"><p>You are ineligible to add a line at this time.</p><a class="btn btn-block" href="#/overview">View Profile</a></div></div>' +
       "</div>" +
       '<h2 class="section-title">More Great Services</h2><p class="section-sub">Optional copy dolor sit amet, consectetur adipiscing elit.</p>' +
       '<div class="card promo"><h3><b>new user default</b> -Freedom TV &amp; Internet Bundles starting at $54.95/mo.</h3><p>Bundling Freedom TV and Internet offers more affordability and flexibility, allowing you the freedom to choose the channel line-up that’s best for you.</p><a class="btn btn-block" href="#/overview">Shop TV &amp; Internet Bundles</a></div>'
@@ -381,6 +403,12 @@
             "</div>"
           );
         }).join("") +
+        (state.hybrid
+          ? '<div class="line-block chg" data-note="Hybrid: all postpaid lines together">' +
+              '<label class="check compact line-pick"><input type="checkbox" id="setup-use-post" checked><span><b>All postpaid lines</b><span class="line-plan">Auto Pay is set up for all your postpaid lines together. Each bill is paid in full on its due date.</span></span></label>' +
+              '<p class="post-list">' + postLines().map(function (p) { return p.number; }).join("<br>") + "</p>" +
+            "</div>"
+          : "") +
         '<p class="err" id="setup-lines-err" role="alert" hidden>Select at least one line to set up Auto Pay.</p>' +
         alertBanner()
       : '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + LINE + "</span></div>" +
@@ -412,7 +440,7 @@
         '<div class="flow-head"><h2>Setup Auto Pay</h2></div>' + bigCheck +
         '<p class="done-title">Thank You</p><p class="done-sub">Auto Payment is now enabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798207</dd></div><div><dt>Credit Card Used</dt><dd>' + CARD + "</dd></div></dl>" +
-        '<div style="max-width:420px;margin:0 auto">' + linesTable(lines()) + "</div>" +
+        '<div style="max-width:420px;margin:0 auto">' + linesTable(lines()) + (state.hybrid ? '<div style="margin-top:18px">' + postTable() + "</div>" : "") + "</div>" +
         '<div style="max-width:420px;margin:22px auto 0">' + on.map(firstPaymentBanner).join("") + "</div>" +
         '<p class="fine">Print this confirmation for your records. You can always come back to <a href="#/autopay/manage">Manage Auto Pay</a> to modify your payment preferences.</p>' +
         '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
@@ -433,15 +461,47 @@
     if (!anyAp()) return viewApSetup();
     var flash = "";
     if (state.flash === "edited") flash = '<p class="success-msg" role="status">Success! Autopay has been successfully changed.</p>';
+    else if (state.flash === "post-on") flash = '<p class="success-msg" role="status">Success! Auto Pay is now on for all your postpaid lines.</p>';
     else if (state.flash && state.flash.indexOf("removed:") === 0) flash = '<p class="success-msg" role="status">Auto Pay has been removed for ' + lineInfo(state.flash.slice(8)).number + ".</p>";
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Manage Auto Pay</h2><p>Manage your Auto Pay settings below.</p></div>' +
         cardSection() + flash +
         '<div style="margin-top:16px">' + linesTable(lines(), { edit: true }) + "</div>" +
+        (state.hybrid ? postSection() : "") +
         '<hr class="rule" style="margin:20px 0">' +
-        '<h3 class="center" style="margin-top:0">Remove Card &amp; Disable Auto Pay</h3><p class="lead center">Please note that this change will apply to all lines on your account.</p>' +
+        '<h3 class="center" style="margin-top:0">' + (state.hybrid ? "Disable Auto Pay" : "Remove Card &amp; Disable Auto Pay") + '</h3><p class="lead center">Please note that this change will apply to all lines on your account.</p>' +
         '<div class="btn-stack" style="margin-top:18px"><a class="btn" href="#/autopay/disable">Disable Auto Pay</a><a class="btn btn-outline" href="#/overview">Return to Overview</a></div>' +
+      "</div>"
+    );
+  }
+
+  function postSection() {
+    return (
+      '<div class="post-section chg" data-note="Hybrid: postpaid lines can’t be edited one by one">' +
+        '<p class="lead">' + (state.postAp
+          ? "Your postpaid lines are listed below. While Auto Pay is active, payment will automatically be taken from your card for the below lines:"
+          : "Auto Pay is off for your postpaid lines. Set it up once for all your postpaid lines.") + "</p>" +
+        postTable() +
+        '<p class="hint" style="margin:10px 0 0">Postpaid lines can’t be edited one by one. Auto Pay is set up and turned off for all postpaid lines together.</p>' +
+        (state.postAp ? "" : '<div class="btn-stack" style="margin-top:16px"><a class="btn btn-outline" href="#/autopay/postpaid">Set Up Auto Pay for Postpaid Lines</a></div>') +
+      "</div>"
+    );
+  }
+
+  function viewApPostpaid() {
+    if (!state.hybrid || state.postAp) return viewApManage();
+    if (!anyAp()) return viewApSetup();
+    return (
+      '<div class="card flow">' +
+        '<div class="flow-head"><h2>Manage Auto Pay</h2><p>Manage your Auto Pay settings below.</p></div>' +
+        cardSection() +
+        '<p class="lead chg" data-note="Hybrid: postpaid lines set up together">Auto Pay will be turned on for all your postpaid lines. Each bill is paid in full from your saved card on its due date.</p>' +
+        postTable() +
+        '<div style="margin-top:18px">' +
+        consent("post-consent", "I provide consent to Freedom Mobile to automatically charge my saved credit card for all the lines that I setup for Auto Pay.") +
+        "</div>" +
+        '<div class="btn-stack" style="margin-top:20px"><button class="btn" type="button" data-action="post-setup">Confirm</button><a class="btn btn-outline" href="#/autopay/manage">Cancel</a></div>' +
       "</div>"
     );
   }
@@ -488,7 +548,7 @@
         '<div class="flow-head"><h2>Manage Auto Payment</h2></div>' + bigCheck +
         '<p class="done-title">You’re All Set!</p><p class="done-sub">Auto payment is now disabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798213</dd></div></dl>' +
-        '<div style="max-width:340px;margin:14px auto 0">' + statusTable(lines(), false) + "</div>" +
+        '<div style="max-width:340px;margin:14px auto 0">' + statusTable(lines(), false) + (state.hybrid ? '<div style="margin-top:14px">' + statusTable(postLines(), false, "Postpaid Line(s)") + "</div>" : "") + "</div>" +
         '<p class="fine">Print this confirmation for your records. You can always reactivate Auto Pay from the Overview or Billing page.</p>' +
         '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
@@ -655,9 +715,10 @@
     },
     "setup-confirm": function () {
       var chosen = lines().filter(function (l) { return !state.multi || document.getElementById("setup-use-" + l.id).checked; });
-      if (state.multi) document.getElementById("setup-lines-err").hidden = chosen.length > 0;
+      var post = state.hybrid && document.getElementById("setup-use-post").checked;
+      if (state.multi) document.getElementById("setup-lines-err").hidden = chosen.length > 0 || post;
       var amounts = {};
-      var bad = !chosen.length;
+      var bad = !chosen.length && !post;
       chosen.forEach(function (l) {
         var a = validateApAmount("setup" + l.id, l.plan);
         if (a === null) bad = true;
@@ -666,7 +727,14 @@
       var ok = validateConsent("setup-consent");
       if (bad || !ok) return;
       chosen.forEach(function (l) { setLineAp(l.id, true, amounts[l.id]); });
+      if (post) state.postAp = true;
       go("/autopay/success");
+    },
+    "post-setup": function () {
+      if (!validateConsent("post-consent")) return;
+      state.postAp = true;
+      state.flash = "post-on";
+      go("/autopay/manage");
     },
     "edit-line": function (el) {
       state.editLine = el.getAttribute("data-line");
@@ -691,6 +759,7 @@
     "disable-confirm": function () {
       if (!validateConsent("disable-consent")) return;
       lines().forEach(function (l) { setLineAp(l.id, false); });
+      state.postAp = false;
       go("/autopay/disabled");
     },
     "topup-pay": function () {
@@ -727,6 +796,7 @@
     "/autopay/success": { tab: "billing", view: viewApSuccess },
     "/autopay/manage": { tab: "billing", view: viewApManage },
     "/autopay/edit": { tab: "billing", view: viewApEdit },
+    "/autopay/postpaid": { tab: "billing", view: viewApPostpaid },
     "/autopay/disable": { tab: "billing", view: viewApDisable },
     "/autopay/disabled": { tab: "billing", view: viewApDisabled },
     "/topup": { tab: "overview", view: viewTopup },
@@ -793,8 +863,9 @@
     var q = new URLSearchParams();
     q.set("ap", state.ap ? "on" : "off");
     q.set("plan", state.plan);
-    if (state.multi) q.set("lines", "multi");
-    document.querySelectorAll("[data-lines]").forEach(function (b) { b.setAttribute("aria-checked", String((b.getAttribute("data-lines") === "multi") === state.multi)); });
+    var acct = state.hybrid ? "hybrid" : state.multi ? "multi" : "single";
+    if (acct !== "single") q.set("lines", acct);
+    document.querySelectorAll("[data-lines]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-lines") === acct)); });
     document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-plan") === state.plan)); });
     if (state.device === "mobile") q.set("view", "mobile");
     if (document.body.classList.contains("show-changes")) q.set("changes", "1");
@@ -811,7 +882,8 @@
     if (dev) { state.device = dev.getAttribute("data-device"); syncControls(); window.scrollTo(0, 0); return; }
     var ln = e.target.closest("[data-lines]");
     if (ln) {
-      state.multi = ln.getAttribute("data-lines") === "multi";
+      state.multi = ln.getAttribute("data-lines") !== "single";
+      state.hybrid = ln.getAttribute("data-lines") === "hybrid";
       resetExtraLines();
       state.editLine = "1"; state.topupLine = ""; state.topup = null; state.flash = null;
       render(); return;
