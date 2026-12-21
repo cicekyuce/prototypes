@@ -95,9 +95,6 @@
   function help(title) {
     return '<span class="help" title="' + title + '" aria-label="' + title + '" tabindex="0">?</span>';
   }
-  function lock() {
-    return '<span class="ro-lock" title="Set automatically from your plan">(set by your plan)</span>';
-  }
 
   /* Amount + read-only schedule fields used in every Auto Pay form (no date picker). */
   function apFields(prefix, value) {
@@ -116,8 +113,8 @@
       '<p class="hint" id="' + prefix + '-amount-hint">Minimum ' + money(p.price) + ", the " + p.adj + " price of your " + p.name + " plan.</p>" +
       '<p class="err" id="' + prefix + '-amount-err" role="alert" hidden></p>' +
       '<div class="field-row ro-row chg" data-note="Read-only: dates come from the plan term">' +
-        '<div class="field"><span class="f-label">Renewal date ' + lock() + '</span><span class="ro-val">' + TERM.renewal + "</span></div>" +
-        '<div class="field"><span class="f-label">Next scheduled payment ' + lock() + '</span><span class="ro-val">' + TERM.nextPayment + "</span></div>" +
+        '<div class="field"><span class="f-label">Renewal date</span><span class="ro-val">' + TERM.renewal + "</span></div>" +
+        '<div class="field"><span class="f-label">Next scheduled payment</span><span class="ro-val">' + TERM.nextPayment + "</span></div>" +
       "</div>" +
       alertBanner()
     );

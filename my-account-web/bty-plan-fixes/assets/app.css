@@ -212,7 +212,6 @@ button, input, select { font: inherit; color: inherit; }
 .has-error .money { border-bottom-color: var(--error); }
 .ro-val { display: block; padding: 4px 0 7px; font-size: 14px; border-bottom: 1px dashed #bbb; color: #333; }
 .ro-val small { color: var(--muted); font-size: 11.5px; }
-.ro-lock { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; letter-spacing: 0; margin-left: 4px; }
 .hint { margin: -14px 0 18px; font-size: 12px; color: var(--muted); }
 .err { margin: -14px 0 18px; font-size: 12.5px; color: var(--error); }
 .err[hidden], .hint[hidden] { display: none; }
