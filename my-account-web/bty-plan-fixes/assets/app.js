@@ -285,7 +285,7 @@
         cardForm(false) +
         '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + LINE + "</span></div>" +
         apFields("setup", state.apAmount) +
-        consent("setup-consent", "I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card the amount above <b>once a year</b>, on the scheduled payment date, for all the lines that I set up for Auto Pay.", "Copy: yearly, not monthly") +
+        consent("setup-consent", "I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card for all the lines that I setup for Auto Pay.") +
         '<hr class="rule">' + billingDetails() +
         '<div class="btn-stack"><button class="btn" type="button" data-action="setup-confirm">Confirm</button><a class="btn btn-outline" href="#/billing">Cancel</a></div>' +
       "</div>"
