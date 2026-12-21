@@ -177,16 +177,24 @@
         '<p class="data-big chg" data-note="Single entitlement: active plan only">' + u.used + "GB <small>used / " + u.total + "GB total</small></p>" +
         '<p class="data-sub">Full Speed Data</p>' +
         '<div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Data used"><span style="width:' + pct + '%"></span></div>' +
-        '<div class="data-foot"><p><b>' + pct + "%</b> of total data used · <b>" + remaining + "GB</b> remaining</p>" +
-          '<p class="reset chg" data-note="New: reset date (Figma comment)">Data resets on <b>' + TERM.renewal + "</b> " + help("Your data allotment resets when your yearly plan renews.") + "</p></div>" +
+        '<div class="data-foot"><p><b>' + pct + "%</b> of total data used · <b>" + remaining + "GB</b> remaining</p></div>" +
         changeNote +
+      "</div>"
+    );
+  }
+
+  function dataHeader() {
+    return (
+      '<div class="data-head chg" data-note="New: one reset date for all data">' +
+        '<h2 class="section-title">Your Data</h2>' +
+        '<p class="data-reset">' + help("Your data allotments reset when your yearly plan renews.").replace(">?<", ">i<") + "<span>All data resets on <b>" + TERM.renewal + "</b>, when your plan renews.</span></p>" +
       "</div>"
     );
   }
 
   function roamSection() {
     return (
-      '<h2 class="section-title">Roam Beyond Data ' + help("Data for use in Roam Beyond destinations.") + "</h2>" +
+      '<h2 class="section-title data-title">Roam Beyond Data ' + help("Data for use in Roam Beyond destinations.") + "</h2>" +
       '<div class="grid-2"><div class="card data-card">' +
         '<p class="data-big">10GB <small>used / 60GB total</small></p>' +
         '<div class="bar" style="margin-top:18px" role="progressbar" aria-valuenow="17" aria-valuemin="0" aria-valuemax="100" aria-label="Roam Beyond data used"><span style="width:17%"></span></div>' +
@@ -208,7 +216,8 @@
         '<dl class="kv">' + apRows + "<div><dt>Account Balance:</dt><dd>$0.00</dd></div></dl>" +
         '<div class="tu-cta"><a class="btn" href="#/topup">Top Up Now</a>' + (state.ap ? '<a class="link-plain" href="#/autopay/manage">Manage Auto Pay</a>' : "") + "</div>" +
       "</div>" +
-      '<h2 class="section-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
+      dataHeader() +
+      '<h2 class="section-title data-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
       '<div class="grid-2">' + dataCard() +
         '<div class="card link-list"><a href="#/usage">View All Usage Details' + chev + '</a><a href="#/overview">Add a One-Time Pass' + chev + "</a></div>" +
       "</div>" +
@@ -226,23 +235,12 @@
   }
 
   function viewUsage() {
-    var u = usage();
-    var rows = state.scenario === "change"
-      ? "<tr><td>" + PLANS.p20.name + ' <span class="tag tag-grey">Previous</span></td><td>' + TERM.activation + " – " + TERM.planChangeEve + "</td><td>" + u.prevUsed + "GB</td></tr>" +
-        "<tr><td>" + PLANS.p40.name + ' <span class="tag">Active</span></td><td>' + TERM.planChange + " – " + TERM.renewal + "</td><td>0GB</td></tr>"
-      : "<tr><td>" + PLANS.p20.name + ' <span class="tag">Active</span></td><td>' + TERM.activation + " – " + TERM.renewal + "</td><td>" + u.used + "GB</td></tr>";
     return (
       '<div class="card hero"><h2>View Your Usage</h2><p>Up-to-date usage details for your current billing cycle.</p></div>' +
-      '<h2 class="section-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
+      dataHeader() +
+      '<h2 class="section-title data-title">Freedom Nationwide + US + Mexico ' + help("Data included with your active plan, for use in Canada, the US and Mexico.") + "</h2>" +
       '<div class="grid-2">' +
-        "<div>" + dataCard() +
-          '<div class="card chg" data-note="New: one allotment per term, by plan" style="margin-top:16px">' +
-            '<h3 style="margin:0 0 4px;font-size:17px;font-weight:700">Your data this term</h3>' +
-            '<p class="muted" style="margin:0;font-size:12.5px">You get the data of your active plan only. Usage from a previous plan in the same term counts toward it.</p>' +
-            '<table class="term-table"><thead><tr><th>Plan</th><th>Dates</th><th>Used</th></tr></thead><tbody>' + rows + "</tbody>" +
-            '<tfoot><tr><td colspan="2">Total for this term: ' + u.total + "GB · " + (u.total - u.used) + "GB remaining</td><td>" + u.used + "GB</td></tr></tfoot></table>" +
-          "</div>" +
-        "</div>" +
+        dataCard() +
         '<div class="card link-list"><a href="#/usage">View Usage History' + chev + '</a><a href="#/usage">View Coverage Map' + chev + '</a><a href="#/usage">Add a One-Time Pass' + chev + '</a><a href="#/overview">View Plan Details' + chev + '</a><a href="#/usage">Compare Your Usage' + chev + "</a></div>" +
       "</div>" +
       roamSection() +

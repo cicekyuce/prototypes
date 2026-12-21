@@ -24,9 +24,11 @@ SingleView is out of scope.
      explains it.
 2. **One data allotment per term**
    - Overview + Usage Details show only the active plan's allotment (e.g. 20GB used / 40GB total
-     after a 20GB → 40GB change), with "Data resets on <renewal date>" (Figma comment).
-   - After a plan change, a note explains that data used on the previous plan counts toward the new
-     total, and Usage Details lists "Your data this term" by plan.
+     after a 20GB → 40GB change) in "Freedom Nationwide + US + Mexico", plus a "Roam Beyond Data" card.
+   - One shared "Your Data" header shows "All data resets on <renewal date>" once for all data cards
+     (Figma comment), instead of repeating it per card.
+   - After a plan change, a note in the first card explains that data used on the previous plan
+     counts toward the new total.
 3. **Top Up Review** has two versions (Figma comment): with and without Auto Pay setup.
 
 ## Prototype controls

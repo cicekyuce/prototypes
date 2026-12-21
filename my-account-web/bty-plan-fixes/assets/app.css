@@ -301,3 +301,9 @@ body.show-changes .chg[data-note]::before {
 @media print {
   .proto-bar, .site-header, .tabs, .site-footer, .terms-bar, .acct { display: none; }
 }
+
+/* Shared data header (one reset date for all data allotments) */
+.data-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin: 36px 0 -14px; }
+.data-head .section-title { margin: 0; font-size: 28px; }
+.data-reset { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #333; }
+.data-reset .help { background: var(--blue); }
