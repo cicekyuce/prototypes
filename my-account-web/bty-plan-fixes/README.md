@@ -20,21 +20,18 @@ SingleView is out of scope.
    - Overview, Billing Details, Manage Auto Pay and confirmations show the amount **per year** and the
      system-set withdrawal date (Billing matches the new "Auto Pay ON" Figma screen:
      "Auto Pay enabled. Payment will be withdrawn …").
-   - After a plan change, the Auto Pay amount is raised to the new plan price and Manage Auto Pay
-     explains it.
-2. **One data allotment per term**
-   - Overview + Usage Details show only the active plan's allotment (e.g. 20GB used / 40GB total
-     after a 20GB → 40GB change) in "Freedom Nationwide + US + Mexico", plus a "Roam Beyond Data" card.
-   - Each data card shows "Data resets on <renewal date>" (Figma comment).
-   - After a plan change, a note in the first card explains that data used on the previous plan
-     counts toward the new total.
+2. **Data display**
+   - Overview + Usage Details show the active plan's allotment in "Freedom Nationwide + US + Mexico",
+     plus a "Roam Beyond Data" card. Each card shows "Data resets on <renewal date>" (Figma comment).
+   - No special treatment for rate plan changes: after a change, the cards simply show the updated
+     plan information (the duplicate-entitlement fix is back end).
 3. **Top Up Review** has two versions (Figma comment): with and without Auto Pay setup.
 
 ## Prototype controls
 
-Top bar: Auto Pay Off/On, Plan 20GB / Changed 20GB → 40GB, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
+Top bar: Auto Pay Off/On, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
  dropdown instead of tabs, full-width buttons, stacked tables, accordion footer), **Highlight changes** (dashed outline +
-label on every new or changed element). State is in the URL: `?ap=on|off&plan=p20|change&view=mobile&changes=1` (phones under 600px open in Mobile by default).
+label on every new or changed element). State is in the URL: `?ap=on|off&view=mobile&changes=1` (phones under 600px open in Mobile by default).
 
 Routes: `#/overview`, `#/usage`, `#/billing`, `#/autopay/setup|success|manage|edit|disable|disabled`,
 `#/topup`, `#/topup/pay`, `#/topup/review`, `#/topup/review-ap`, `#/topup/success`, `#/topup/success-ap`.
@@ -42,8 +39,7 @@ Routes: `#/overview`, `#/usage`, `#/billing`, `#/autopay/setup|success|manage|ed
 ## Sample data and assumptions (to verify)
 
 - Term: activated Jan. 15, 2026, renews Jan. 15, 2027, Auto Pay withdrawal Jan. 13, 2027.
-- 40GB BTY price ($199/year) is a placeholder.
-- A mid-term plan change keeps the same renewal date and the same yearly allotment counter.
+- Plan: By The Year 5G+ Nationwide 20GB, $129/year, 8GB used.
 - No maximum Auto Pay amount is enforced (Top Up keeps its $5–$200 range).
 - Taxes in Top Up use PST 7% + GST 5% (matches the existing $10.00 → $11.20 screens).
 

@@ -2,15 +2,12 @@
   "use strict";
 
   var PLANS = {
-    p20: { name: "By The Year 5G+ Nationwide 20GB", gb: 20, price: 129 },
-    p40: { name: "By The Year 5G+ Nationwide 40GB", gb: 40, price: 199 }
+    p20: { name: "By The Year 5G+ Nationwide 20GB", gb: 20, price: 129 }
   };
   var TERM = {
     activation: "Jan. 15, 2026",
     renewal: "Jan. 15, 2027",
-    nextPayment: "Jan. 13, 2027",
-    planChange: "Oct. 2, 2026",
-    planChangeEve: "Oct. 1, 2026"
+    nextPayment: "Jan. 13, 2027"
   };
   var LINE = "(604) 210-0534";
   var CARD = "Visa - xxxx 1000";
@@ -20,21 +17,15 @@
   var params = new URLSearchParams(location.search);
   var state = {
     ap: params.get("ap") === "on",
-    scenario: params.get("plan") === "change" ? "change" : "p20",
     apAmount: null,
-    apAdjusted: false,
     flash: null,
     topup: null,
     device: params.get("view") === "mobile" || (!params.get("view") && window.innerWidth < 600) ? "mobile" : "desktop"
   };
   state.apAmount = plan().price;
 
-  function plan() { return state.scenario === "change" ? PLANS.p40 : PLANS.p20; }
-  function usage() {
-    return state.scenario === "change"
-      ? { used: 20, total: 40, prevUsed: 20 }
-      : { used: 8, total: 20, prevUsed: 0 };
-  }
+  function plan() { return PLANS.p20; }
+  function usage() { return { used: 8, total: 20 }; }
   function money(n) { return "$" + Number(n).toFixed(2); }
   function parseMoney(v) {
     var n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
@@ -176,18 +167,12 @@
     var u = usage();
     var pct = Math.round((u.used / u.total) * 100);
     var remaining = u.total - u.used;
-    var changeNote = state.scenario === "change"
-      ? '<div class="note-box chg" data-note="New: explains data after a plan change">' + help("About your data", false).replace(">?<", ">i<") +
-          "<div>You changed to <b>" + PLANS.p40.name + "</b> on " + TERM.planChange + ". Your plan includes <b>" + u.total + "GB for your current term</b>, which ends " + TERM.renewal +
-          ". The " + u.prevUsed + "GB you used before the change counts toward this total.</div></div>"
-      : "";
     return (
       '<div class="card data-card">' +
-        '<p class="data-big chg" data-note="Single entitlement: active plan only">' + u.used + "GB <small>used / " + u.total + "GB total</small></p>" +
+        '<p class="data-big">' + u.used + "GB <small>used / " + u.total + "GB total</small></p>" +
         '<p class="data-sub">Full Speed Data</p>' +
         '<div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Data used"><span style="width:' + pct + '%"></span></div>' +
         '<div class="data-foot"><p><b>' + pct + "%</b> of total data used · <b>" + remaining + "GB</b> remaining</p>" + resetLine() + "</div>" +
-        changeNote +
       "</div>"
     );
   }
@@ -228,7 +213,7 @@
       '<h2 class="section-title">My Services</h2><p class="section-sub">Optional copy dolor sit amet, consectetur adipiscing elit.</p>' +
       '<div class="grid-3">' +
         '<div class="card svc"><p class="svc-eyebrow">My Plan</p><p class="svc-title">' + p.name.replace("By The Year 5G+ ", "By The Year 5G+<br>") + '</p><p class="svc-price">$' + p.price + "<small>/year</small></p>" +
-          '<div class="svc-foot"><p>' + (state.scenario === "change" ? "Plan changed: " + TERM.planChange : "Activation Date: " + TERM.activation) + '</p><a class="btn btn-block" href="#/overview">View Plan Details</a></div></div>' +
+          '<div class="svc-foot"><p>' + "Activation Date: " + TERM.activation + '</p><a class="btn btn-block" href="#/overview">View Plan Details</a></div></div>' +
         '<div class="card svc"><p class="svc-eyebrow">My Device</p><p class="svc-title">You brought your own phone</p><div class="svc-foot"><p>You may be eligible for a hardware upgrade.</p><a class="btn btn-block" href="#/overview">Shop Devices</a></div></div>' +
         '<div class="card svc"><p class="svc-eyebrow">My Lines</p><p class="svc-title">You have 1 line(s) on your account</p><div class="svc-foot"><p>You are ineligible to add a line at this time.</p><a class="btn btn-block" href="#/overview">View Profile</a></div></div>' +
       "</div>" +
@@ -309,17 +294,13 @@
   function viewApManage() {
     if (!state.ap) return viewApSetup();
     var flash = state.flash === "edited" ? '<p class="success-msg" role="status">Success! Autopay has been successfully changed.</p>' : "";
-    var adjusted = state.apAdjusted
-      ? '<div class="ap-on-note chg" data-note="New: amount follows plan change" style="margin:12px 0 4px">' + help("Auto Pay updated").replace(">?<", ">i<") +
-        "<span>Your plan changed on " + TERM.planChange + ". We updated your Auto Pay amount to <b>" + money(state.apAmount) + "</b> to match your " + plan().name + " plan.</span></div>"
-      : "";
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Manage Auto Pay</h2><p>Manage your Auto Pay settings below.</p></div>' +
         '<h3 class="center" style="margin-top:0">Active Credit Card</h3>' +
         '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
         '<hr class="rule" style="margin:20px 0">' +
-        '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' + flash + adjusted +
+        '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' + flash +
         '<div class="ap-row" style="display:flex;align-items:flex-end;gap:10px;margin-top:16px">' + apLineTable(state.apAmount) +
           '<a class="edit-btn" href="#/autopay/edit">Edit ' + pencil + "</a></div>" +
         '<hr class="rule" style="margin:20px 0">' +
@@ -480,19 +461,19 @@
       var amt = validateApAmount("setup");
       var ok = validateConsent("setup-consent");
       if (amt === null || !ok) return;
-      state.ap = true; state.apAmount = amt; state.apAdjusted = false;
+      state.ap = true; state.apAmount = amt;
       go("/autopay/success");
     },
     "edit-save": function () {
       var amt = validateApAmount("edit");
       var ok = validateConsent("edit-consent");
       if (amt === null || !ok) return;
-      state.apAmount = amt; state.apAdjusted = false; state.flash = "edited";
+      state.apAmount = amt; state.flash = "edited";
       go("/autopay/manage");
     },
     "disable-confirm": function () {
       if (!validateConsent("disable-consent")) return;
-      state.ap = false; state.apAdjusted = false;
+      state.ap = false;
       go("/autopay/disabled");
     },
     "topup-pay": function () {
@@ -514,7 +495,7 @@
       go("/topup/review");
     },
     "topup-confirm": function () {
-      if (state.topup.setupAp) { state.ap = true; state.apAmount = state.topup.apAmount; state.apAdjusted = false; }
+      if (state.topup.setupAp) { state.ap = true; state.apAmount = state.topup.apAmount; }
       go("/topup/success");
     }
   };
@@ -590,10 +571,8 @@
     document.querySelectorAll("[data-ap]").forEach(function (b) { b.setAttribute("aria-checked", String((b.getAttribute("data-ap") === "on") === state.ap)); });
     document.body.classList.toggle("is-mobile", state.device === "mobile");
     document.querySelectorAll("[data-device]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-device") === state.device)); });
-    document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-plan") === state.scenario)); });
     var q = new URLSearchParams();
     q.set("ap", state.ap ? "on" : "off");
-    q.set("plan", state.scenario);
     if (state.device === "mobile") q.set("view", "mobile");
     if (document.body.classList.contains("show-changes")) q.set("changes", "1");
     history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
@@ -609,20 +588,8 @@
     var ap = e.target.closest("[data-ap]");
     if (ap) {
       state.ap = ap.getAttribute("data-ap") === "on";
-      state.apAmount = plan().price; state.apAdjusted = false; state.topup = null;
+      state.apAmount = plan().price; state.topup = null;
       render(); return;
-    }
-    var pl = e.target.closest("[data-plan]");
-    if (pl && pl.getAttribute("data-plan") !== state.scenario) {
-      var oldPrice = plan().price;
-      state.scenario = pl.getAttribute("data-plan");
-      var newPrice = plan().price;
-      if (state.apAmount === oldPrice || state.apAmount < newPrice) {
-        state.apAdjusted = state.ap && newPrice > oldPrice;
-        state.apAmount = newPrice;
-      }
-      state.topup = null;
-      render();
     }
   });
 
