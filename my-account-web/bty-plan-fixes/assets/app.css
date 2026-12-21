@@ -219,8 +219,10 @@ button, input, select { font: inherit; color: inherit; }
 .info-line { display: flex; gap: 10px; font-size: 12.5px; color: #333; margin: 0 0 22px; }
 .info-line .help { margin-top: 2px; }
 
-.alert { display: flex; gap: 14px; padding: 14px 16px; background: var(--alert); border-radius: 8px; font-size: 13px; line-height: 1.5; margin: 0 0 22px; }
-.alert svg { width: 22px; height: 22px; flex: none; }
+.alert { display: flex; justify-content: center; align-items: flex-start; gap: 10px; padding: 9px 16px; background: #fff3df; border: 1px solid #d9b78b; border-radius: 4px; color: #995400; font-size: 13.5px; font-weight: 700; line-height: 1.45; margin: 0 0 16px; }
+.alert b { font-weight: 800; }
+.alert svg { width: 20px; height: 20px; flex: none; }
+.alert-danger { background: #fff5f5; border-color: #e18080; color: #c30000; }
 
 .check { display: grid; grid-template-columns: 32px 1fr; gap: 18px; align-items: start; font-size: 12.5px; color: #333; cursor: pointer; margin: 6px 0 18px; }
 .check input { appearance: none; -webkit-appearance: none; width: 32px; height: 32px; margin: 0; border: 1px solid #111; border-radius: 3px; background: #fff; cursor: pointer; display: grid; place-items: center; }

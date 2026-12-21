@@ -128,7 +128,8 @@
 
   /* ---------- Icons + shared snippets ---------- */
   var chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
-  var infoIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="7.5" r=".6" fill="#111"/></svg>';
+  var infoIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="7" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".7" fill="currentColor"/></svg>';
+  var dangerIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><line x1="12" y1="9.5" x2="12" y2="14.5"/><circle cx="12" cy="17.3" r=".7" fill="currentColor"/></svg>';
   var bigCheck = '<svg class="done-check" viewBox="0 0 56 40" fill="none" stroke="#2f6aa0" stroke-width="5" aria-hidden="true"><polyline points="4 20 20 35 52 4"/></svg>';
   var smallCheck = '<svg viewBox="0 0 28 22" fill="none" stroke="#2f6aa0" stroke-width="3" aria-hidden="true"><polyline points="2 11 10 19 26 2"/></svg>';
   var pencil = '<svg class="ic" viewBox="0 0 24 24" fill="#333" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
@@ -139,8 +140,8 @@
   var RULE_TEXT = "We’ll withdraw the funds to pay your bill <b>2 days before the renewal date</b>, adjusted to the <b>previous business day</b> if that date falls on a weekend or bank holiday.";
   var RULE_PLAIN = "We’ll withdraw the funds 2 days before the renewal date, adjusted to the previous business day if that date falls on a weekend or bank holiday.";
 
-  function alertBanner(text, note) {
-    return '<div class="alert chg" data-note="' + (note || "New: withdrawal rule banner") + '" role="note">' + infoIcon + "<p style=\"margin:0\">" + (text || RULE_TEXT) + "</p></div>";
+  function alertBanner(text, note, danger) {
+    return '<div class="alert' + (danger ? " alert-danger" : "") + ' chg" data-note="' + (note || "New: withdrawal rule banner") + '" role="note">' + (danger ? dangerIcon : infoIcon) + "<p style=\"margin:0\">" + (text || RULE_TEXT) + "</p></div>";
   }
   function help(title) {
     return '<span class="help" title="' + title + '" aria-label="' + title + '" tabindex="0">?</span>';
@@ -535,7 +536,8 @@
         '<div class="flow-head"><h2>Manage Auto Pay</h2></div>' +
         '<h3 class="center" style="margin-top:0">Disable Auto Pay</h3>' +
         '<p class="lead center">You will receive a text or email before your renewal date. Please top up by <b>' + TERM.renewal + "</b> to keep your services active.</p>" +
-        '<p class="blue-note">| If Digital Discount is applied to your account, it will be removed.</p>' +
+        alertBanner("Auto Pay will be disabled for all lines listed on this account.", "New: applies to all lines") +
+        alertBanner("Disabling Auto Pay will remove your $5/mo. Digital Discount.", "New: Digital Discount warning", true) +
         consent("disable-consent", "By disabling Auto Pay, I accept that I will be responsible for paying for my services before the due date to ensure they stay active.") +
         '<div class="btn-stack" style="margin-top:20px"><button class="btn" type="button" data-action="disable-confirm">Disable Auto Pay</button><a class="btn btn-outline" href="#/autopay/manage">Cancel</a></div>' +
       "</div>"
