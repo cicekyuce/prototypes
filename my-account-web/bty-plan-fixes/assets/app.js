@@ -48,6 +48,8 @@
   };
   var TERM;
   var LINE = "(604) 210-0534";
+  var LINE2 = "(604) 210-0587";
+  var LINE2_PLAN = "sixmonth";
   var CARD = "Visa - xxxx 1000";
   var TOPUP_MIN = 5;
   var TOPUP_MAX = 200;
@@ -59,12 +61,31 @@
     apAmount: null,
     flash: null,
     topup: null,
+    multi: params.get("lines") === "multi",
+    l2: { ap: false, apAmount: null },
+    editLine: "1",
     device: params.get("view") === "mobile" || (!params.get("view") && window.innerWidth < 600) ? "mobile" : "desktop"
   };
   TERM = plan().term;
   state.apAmount = plan().price;
 
+  state.l2.apAmount = PLANS[LINE2_PLAN].price;
+
   function plan() { return PLANS[state.plan]; }
+
+  /* Line 1 uses the Plan toggle; line 2 (multi-line only) is a 6 Month plan with Auto Pay off by default. */
+  function lineInfo(id) {
+    return id === "2"
+      ? { id: "2", number: LINE2, plan: PLANS[LINE2_PLAN], ap: state.l2.ap, apAmount: state.l2.apAmount }
+      : { id: "1", number: LINE, plan: plan(), ap: state.ap, apAmount: state.apAmount };
+  }
+  function lines() { return state.multi ? [lineInfo("1"), lineInfo("2")] : [lineInfo("1")]; }
+  function anyAp() { return lines().some(function (l) { return l.ap; }); }
+  function setLineAp(id, on, amount) {
+    var target = id === "2" ? state.l2 : state;
+    target.ap = on;
+    if (amount !== undefined && amount !== null) target.apAmount = amount;
+  }
   function money(n) { return "$" + Number(n).toFixed(2); }
   function parseMoney(v) {
     var n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
@@ -97,8 +118,9 @@
   }
 
   /* Amount + read-only schedule fields used in every Auto Pay form (no date picker). */
-  function apFields(prefix, value) {
-    var p = plan();
+  function apFields(prefix, value, pl, noBanner) {
+    var p = pl || plan();
+    var T = p.term;
     return (
       '<div class="field-row">' +
         '<label class="field chg" data-note="Auto-filled with plan price · editable" id="' + prefix + '-amount-field">' +
@@ -113,20 +135,20 @@
       '<p class="hint" id="' + prefix + '-amount-hint">Minimum ' + money(p.price) + ", the " + p.adj + " price of your " + p.name + " plan.</p>" +
       '<p class="err" id="' + prefix + '-amount-err" role="alert" hidden></p>' +
       '<div class="field-row ro-row chg" data-note="Read-only: dates come from the plan term">' +
-        '<div class="field"><span class="f-label">Renewal date</span><span class="ro-val">' + TERM.renewal + "</span></div>" +
-        '<div class="field"><span class="f-label">Next scheduled payment</span><span class="ro-val">' + TERM.nextPayment + "</span></div>" +
+        '<div class="field"><span class="f-label">Renewal date</span><span class="ro-val">' + T.renewal + "</span></div>" +
+        '<div class="field"><span class="f-label">Next scheduled payment</span><span class="ro-val">' + T.nextPayment + "</span></div>" +
       "</div>" +
-      alertBanner()
+      (noBanner ? "" : alertBanner())
     );
   }
 
-  function validateApAmount(prefix) {
+  function validateApAmount(prefix, pl) {
     var input = document.getElementById(prefix + "-amount");
     var err = document.getElementById(prefix + "-amount-err");
     var hint = document.getElementById(prefix + "-amount-hint");
     var field = document.getElementById(prefix + "-amount-field");
     var v = parseMoney(input.value);
-    var min = plan().price;
+    var min = (pl || plan()).price;
     var msg = "";
     if (v === null) msg = "Enter an Auto Pay amount.";
     else if (v < min) msg = "Enter an amount of at least " + money(min) + " to cover your plan renewal. Auto Pay can’t be set up for less than your plan price.";
@@ -185,16 +207,49 @@
     return '<span class="ap-pill ' + (on ? "is-on" : "is-off") + '">' + (on ? "ON" : "OFF") + "</span>";
   }
 
-  function lineRows(cells) {
-    return "<thead><tr>" + cells.map(function (c) { return "<th>" + c[0] + "</th>"; }).join("") + "</tr></thead>" +
-      "<tbody><tr>" + cells.map(function (c) { return '<td><span class="td-label">' + c[0] + "</span>" + c[1] + "</td>"; }).join("") + "</tr></tbody>";
+  function lineCell(l) {
+    return '<span class="line-cell">' + l.number + (state.multi ? '<span class="line-plan">' + l.plan.name + "</span>" : "") + "</span>";
   }
 
-  function apLineTable(amount) {
+  /* Auto Pay table: one row per line. opts.edit adds an Edit link per row; opts.allOff shows every line OFF. */
+  function linesTable(list, opts) {
+    opts = opts || {};
+    var first = state.multi ? "Prepaid Line(s)" : "Line";
+    var heads = [first, "Auto Pay", "Amount", "Frequency", "Next payment"];
+    if (opts.edit) heads.push("");
+    var body = list.map(function (l) {
+      var on = !opts.allOff && l.ap;
+      var cells = [
+        [first, lineCell(l)],
+        ["Auto Pay", apPill(on)],
+        ["Amount", on ? money(l.apAmount) : ""],
+        ["Frequency", on ? l.plan.freqShort : ""],
+        ["Next payment", on ? l.plan.term.nextPayment : ""]
+      ];
+      if (opts.edit) cells.push(["", '<a class="edit-btn" href="#/autopay/edit" data-action="edit-line" data-line="' + l.id + '" aria-label="Edit Auto Pay for ' + l.number + '">Edit ' + pencil + "</a>"]);
+      return "<tr>" + cells.map(function (c) {
+        return "<td" + (c[1] === "" ? ' class="td-empty"' : "") + ">" + (c[0] ? '<span class="td-label">' + c[0] + "</span>" : "") + c[1] + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
     return (
-      '<table class="line-table wide chg" data-note="Plan-term amount + system-set payment date">' +
-        lineRows([["Line", LINE], ["Auto Pay", apPill(true)], ["Amount", money(amount)], ["Frequency", plan().freqShort], ["Next payment", TERM.nextPayment]]) +
+      '<table class="line-table wide' + (state.multi ? " multi" : "") + ' chg" data-note="' + (state.multi ? "Multi-line: Auto Pay per line" : "Plan-term amount + system-set payment date") + '">' +
+        "<thead><tr>" + heads.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead>" +
+        "<tbody>" + body + "</tbody>" +
       "</table>"
+    );
+  }
+
+  /* Line + Auto Pay status only (edit header, disabled confirmation). */
+  function statusTable(list, on) {
+    var first = state.multi ? "Prepaid Line(s)" : "Line";
+    return (
+      '<table class="line-table' + (state.multi ? " multi" : "") + '" style="margin:0;max-width:340px">' +
+        "<thead><tr><th>" + first + "</th><th>Auto Pay</th></tr></thead><tbody>" +
+        list.map(function (l) {
+          var isOn = on === undefined ? l.ap : on;
+          return '<tr><td><span class="td-label">' + first + "</span>" + lineCell(l) + '</td><td><span class="td-label">Auto Pay</span>' + apPill(isOn) + "</td></tr>";
+        }).join("") +
+      "</tbody></table>"
     );
   }
 
@@ -254,7 +309,7 @@
         '<div class="card svc"><p class="svc-eyebrow">My Plan</p><p class="svc-title">' + p.cardName + '</p><p class="svc-price">$' + p.price + "<small>" + p.perShort + "</small></p>" +
           '<div class="svc-foot"><p>' + "Activation Date: " + TERM.activation + '</p><a class="btn btn-block" href="#/overview">View Plan Details</a></div></div>' +
         '<div class="card svc"><p class="svc-eyebrow">My Device</p><p class="svc-title">You brought your own phone</p><div class="svc-foot"><p>You may be eligible for a hardware upgrade.</p><a class="btn btn-block" href="#/overview">Shop Devices</a></div></div>' +
-        '<div class="card svc"><p class="svc-eyebrow">My Lines</p><p class="svc-title">You have 1 line(s) on your account</p><div class="svc-foot"><p>You are ineligible to add a line at this time.</p><a class="btn btn-block" href="#/overview">View Profile</a></div></div>' +
+        '<div class="card svc"><p class="svc-eyebrow">My Lines</p><p class="svc-title">You have ' + lines().length + ' line(s) on your account</p><div class="svc-foot"><p>You are ineligible to add a line at this time.</p><a class="btn btn-block" href="#/overview">View Profile</a></div></div>' +
       "</div>" +
       '<h2 class="section-title">More Great Services</h2><p class="section-sub">Optional copy dolor sit amet, consectetur adipiscing elit.</p>' +
       '<div class="card promo"><h3><b>new user default</b> -Freedom TV &amp; Internet Bundles starting at $54.95/mo.</h3><p>Bundling Freedom TV and Internet offers more affordability and flexibility, allowing you the freedom to choose the channel line-up that’s best for you.</p><a class="btn btn-block" href="#/overview">Shop TV &amp; Internet Bundles</a></div>'
@@ -302,13 +357,26 @@
   }
 
   function viewApSetup() {
-    if (state.ap) return viewApManage();
+    if (anyAp()) return viewApManage();
+    var linesBlock = state.multi
+      ? '<div class="field" style="margin-bottom:6px"><span class="f-label">Lines</span><p class="lead" style="margin:4px 0 0">Select the lines to add to Auto Pay. Each line follows its own plan term.</p></div>' +
+        lines().map(function (l) {
+          return (
+            '<div class="line-block chg" data-note="Multi-line: amount and dates per line">' +
+              '<label class="check compact line-pick"><input type="checkbox" id="setup-use-' + l.id + '"' + (l.id === "1" ? " checked" : "") + '><span><b>' + l.number + '</b><span class="line-plan">' + l.plan.name + "</span></span></label>" +
+              apFields("setup" + l.id, l.plan.price, l.plan, true) +
+            "</div>"
+          );
+        }).join("") +
+        '<p class="err" id="setup-lines-err" role="alert" hidden>Select at least one line to set up Auto Pay.</p>' +
+        alertBanner()
+      : '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + LINE + "</span></div>" +
+        apFields("setup1", state.apAmount);
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Set Up Auto Pay</h2><p>Update your Auto Pay settings for the line(s) below.</p></div>' +
         cardForm(false) +
-        '<div class="field"><span class="f-label">Line</span><span class="ro-line" style="display:block;margin:4px 0 0">' + LINE + "</span></div>" +
-        apFields("setup", state.apAmount) +
+        linesBlock +
         consent("setup-consent", "I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card for all the lines that I setup for Auto Pay.") +
         '<hr class="rule">' + billingDetails() +
         '<div class="btn-stack"><button class="btn" type="button" data-action="setup-confirm">Confirm</button><a class="btn btn-outline" href="#/billing">Cancel</a></div>' +
@@ -316,32 +384,48 @@
     );
   }
 
+  function firstPaymentBanner(l) {
+    return alertBanner(
+      "Your first Auto Pay payment of <b>" + money(l.apAmount) + "</b> (plus taxes)" + (state.multi ? " for <b>" + l.number + "</b>" : "") +
+      " will be withdrawn on <b>" + l.plan.term.nextPayment + "</b>, 2 days before your renewal date.",
+      "New: first payment date banner"
+    );
+  }
+
   function viewApSuccess() {
+    var on = lines().filter(function (l) { return l.ap; });
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Setup Auto Pay</h2></div>' + bigCheck +
         '<p class="done-title">Thank You</p><p class="done-sub">Auto Payment is now enabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798207</dd></div><div><dt>Credit Card Used</dt><dd>' + CARD + "</dd></div></dl>" +
-        '<div style="max-width:420px;margin:0 auto">' + apLineTable(state.apAmount) + "</div>" +
-        '<div style="max-width:420px;margin:22px auto 0">' + alertBanner("Your first Auto Pay payment of <b>" + money(state.apAmount) + "</b> (plus taxes) will be withdrawn on <b>" + TERM.nextPayment + "</b>, 2 days before your renewal date.", "New: first payment date banner") + "</div>" +
+        '<div style="max-width:420px;margin:0 auto">' + linesTable(lines()) + "</div>" +
+        '<div style="max-width:420px;margin:22px auto 0">' + on.map(firstPaymentBanner).join("") + "</div>" +
         '<p class="fine">Print this confirmation for your records. You can always come back to <a href="#/autopay/manage">Manage Auto Pay</a> to modify your payment preferences.</p>' +
         '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
     );
   }
 
+  function cardSection() {
+    return (
+      '<h3 class="center" style="margin-top:0">Active Credit Card</h3>' +
+      '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
+      '<hr class="rule" style="margin:20px 0">' +
+      '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">' + (state.multi ? "Update your Auto Pay settings for your prepaid line(s) below" : "Update or remove your prepaid lines below") + "</p>"
+    );
+  }
+
   function viewApManage() {
-    if (!state.ap) return viewApSetup();
-    var flash = state.flash === "edited" ? '<p class="success-msg" role="status">Success! Autopay has been successfully changed.</p>' : "";
+    if (!anyAp()) return viewApSetup();
+    var flash = "";
+    if (state.flash === "edited") flash = '<p class="success-msg" role="status">Success! Autopay has been successfully changed.</p>';
+    else if (state.flash && state.flash.indexOf("removed:") === 0) flash = '<p class="success-msg" role="status">Auto Pay has been removed for ' + lineInfo(state.flash.slice(8)).number + ".</p>";
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Manage Auto Pay</h2><p>Manage your Auto Pay settings below.</p></div>' +
-        '<h3 class="center" style="margin-top:0">Active Credit Card</h3>' +
-        '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
-        '<hr class="rule" style="margin:20px 0">' +
-        '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' + flash +
-        '<div class="ap-row" style="display:flex;align-items:flex-end;gap:10px;margin-top:16px">' + apLineTable(state.apAmount) +
-          '<a class="edit-btn" href="#/autopay/edit">Edit ' + pencil + "</a></div>" +
+        cardSection() + flash +
+        '<div style="margin-top:16px">' + linesTable(lines(), { edit: true }) + "</div>" +
         '<hr class="rule" style="margin:20px 0">' +
         '<h3 class="center" style="margin-top:0">Remove Card &amp; Disable Auto Pay</h3><p class="lead center">Please note that this change will apply to all lines on your account.</p>' +
         '<div class="btn-stack" style="margin-top:18px"><a class="btn" href="#/autopay/disable">Disable Auto Pay</a><a class="btn btn-outline" href="#/overview">Return to Overview</a></div>' +
@@ -350,25 +434,29 @@
   }
 
   function viewApEdit() {
-    if (!state.ap) return viewApSetup();
+    if (!anyAp()) return viewApSetup();
+    var l = lineInfo(state.multi ? state.editLine : "1");
+    var removeBtn = !l.ap
+      ? '<a class="btn btn-outline" href="#/autopay/manage">Cancel</a>'
+      : state.multi
+        ? '<button class="btn btn-outline" type="button" data-action="remove-line">Remove Autopay</button>'
+        : '<a class="btn btn-outline" href="#/autopay/disable">Remove Autopay</a>';
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Manage Auto Pay</h2><p>Manage your Auto Pay settings below.</p></div>' +
-        '<h3 class="center" style="margin-top:0">Active Credit Card</h3>' +
-        '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + ' <button class="edit-btn" type="button">Edit ' + pencil + "</button></div>" +
-        '<hr class="rule" style="margin:20px 0">' +
-        '<h3 class="center" style="margin-top:0">Your Phone Lines</h3><p class="lead center">Update or remove your prepaid lines below</p>' +
-        '<div class="edit-head"><table class="line-table" style="margin:0;max-width:260px">' + lineRows([["Line", LINE], ["Auto Pay", apPill(true)]]) + "</table>" +
+        cardSection() +
+        '<div class="edit-head">' + statusTable([l]) +
           '<a class="edit-btn" href="#/autopay/manage">Cancel ' + closeX + "</a></div>" +
-        apFields("edit", state.apAmount) +
+        (l.ap ? "" : '<p class="lead chg" data-note="Multi-line: add a line to Auto Pay">Auto Pay is off for this line. Confirm the amount below to add it to Auto Pay with your saved card.</p>') +
+        apFields("edit", l.ap ? l.apAmount : l.plan.price, l.plan) +
         consent("edit-consent", "I provide consent to Freedom Mobile to automatically charge my saved credit card with the amount above on the scheduled payment date.") +
-        '<div class="btn-stack" style="margin-top:20px"><button class="btn" type="button" data-action="edit-save">Save Changes</button><a class="btn btn-outline" href="#/autopay/disable">Remove Autopay</a></div>' +
+        '<div class="btn-stack" style="margin-top:20px"><button class="btn" type="button" data-action="edit-save">Save Changes</button>' + removeBtn + "</div>" +
       "</div>"
     );
   }
 
   function viewApDisable() {
-    if (!state.ap) return viewApSetup();
+    if (!anyAp()) return viewApSetup();
     return (
       '<div class="card flow">' +
         '<div class="flow-head"><h2>Manage Auto Pay</h2></div>' +
@@ -387,7 +475,7 @@
         '<div class="flow-head"><h2>Manage Auto Payment</h2></div>' + bigCheck +
         '<p class="done-title">You’re All Set!</p><p class="done-sub">Auto payment is now disabled.</p>' +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798213</dd></div></dl>' +
-        '<table class="line-table" style="max-width:340px">' + lineRows([["Line", LINE], ["Auto Pay", apPill(false)]]) + "</table>" +
+        '<div style="max-width:340px;margin:14px auto 0">' + statusTable(lines(), false) + "</div>" +
         '<p class="fine">Print this confirmation for your records. You can always reactivate Auto Pay from the Overview or Billing page.</p>' +
         '<div class="btn-stack" style="max-width:220px"><a class="btn" href="#/overview">Return to Overview</a></div>' + printBtn() +
       "</div>"
@@ -395,19 +483,23 @@
   }
 
   /* ---------- Top Up flow ---------- */
+  function tuLine() { return lineInfo(state.multi && state.topupLine === "2" ? "2" : "1"); }
+
   function topupDefaults(withAp, amount) {
-    return { amount: amount || null, setupAp: !!withAp, apAmount: plan().price, newCard: !state.ap };
+    return { amount: amount || null, setupAp: !!withAp, apAmount: tuLine().plan.price };
   }
 
   var caret2 = '<svg class="cselect-caret" viewBox="0 0 16 24" fill="none" stroke="#db5c05" stroke-width="1.6" aria-hidden="true"><polyline points="3 9 8 4 13 9"/><polyline points="3 15 8 20 13 15"/></svg>';
 
   function lineSelect() {
-    var opts = [["", "Choose a Line"], ["1", LINE]];
+    var opts = [["", "Choose a Line"]].concat(lines().map(function (l) { return [l.id, l.number]; }));
     var current = state.topupLine || "";
+    var label = "Choose a Line";
+    opts.forEach(function (o) { if (o[0] === current) label = o[1]; });
     return (
       '<div class="cselect" id="tu-line-field">' +
         '<button class="cselect-btn" type="button" id="tu-line-btn" data-action="line-toggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="tu-line-list" aria-label="Phone number">' +
-          '<span>' + (current ? LINE : "Choose a Line") + "</span>" + caret2 + "</button>" +
+          "<span>" + label + "</span>" + caret2 + "</button>" +
         '<ul class="cselect-list" id="tu-line-list" role="listbox" aria-label="Choose a Line" hidden>' +
           opts.map(function (o) {
             return '<li role="option" tabindex="0" data-action="line-pick" data-line="' + o[0] + '" aria-selected="' + (o[0] === current) + '">' + o[1] + "</li>";
@@ -443,32 +535,35 @@
   }
 
   function viewTopupPay() {
-    var p = plan();
-    var payBlock = state.ap
+    var L = tuLine();
+    var p = L.plan;
+    var T = p.term;
+    var savedCard = anyAp();
+    var payBlock = savedCard
       ? "<h3 style=\"text-transform:uppercase;margin-top:0\">Pay by credit card</h3>" +
         '<label class="check compact" style="margin:14px 0"><input type="radio" name="tu-card" checked><span><span class="cc-visa">VISA</span> <b>' + CARD + "</b></span></label>" +
         '<label class="check compact"><input type="radio" name="tu-card"><span>Pay With Another Credit Card</span></label><hr class="rule">'
       : cardForm(false) +
         '<label class="check"><input type="checkbox" id="tu-save"><span>Save this credit card for future payments. This will replace your currently saved credit card.</span></label><hr class="rule">' +
         billingDetails() + '<hr class="rule">';
-    var apBlock = state.ap
+    var apBlock = L.ap
       ? '<div class="ap-on-note chg" data-note="New: Auto Pay summary instead of setup">' + help("Auto Pay").replace(">?<", ">i<") +
-        "<span>Auto Pay is on. <b>" + money(state.apAmount) + "</b> will be withdrawn on <b>" + TERM.nextPayment + "</b> for your plan renewal. <a href=\"#/autopay/manage\">Manage Auto Pay</a></span></div>"
+        "<span>Auto Pay is on. <b>" + money(L.apAmount) + "</b> will be withdrawn on <b>" + T.nextPayment + "</b> for your plan renewal. <a href=\"#/autopay/manage\">Manage Auto Pay</a></span></div>"
       : '<div class="optional-box chg" data-note="Updated: plan-term amount, no date picker">' +
           "<h4>Optional: Set up Auto Pay " + help("Auto Pay pays your plan renewal automatically.") + "</h4>" +
           '<p class="lead">To activate Auto Pay, confirm the amount below and check the box.</p>' +
-          apFields("tuap", state.topup.apAmount) +
+          apFields("tuap", state.topup.apAmount, p) +
           '<label class="check"><input type="checkbox" id="tu-ap"' + (state.topup.setupAp ? " checked" : "") + "><span>I provide consent to Freedom Mobile to save this card for future payments and to automatically charge this card for all the lines that I setup for auto pay.</span></label>" +
         "</div>";
     return (
       '<div class="card flow">' +
-        '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + LINE + "</p></div>" +
+        '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + L.number + "</p></div>" +
         payBlock +
         "<h3>Payment Amount</h3>" +
-        '<p style="margin:0;font-size:12.5px;line-height:1.7"><b>Payment Due Date:</b> ' + TERM.renewal + " " + help("Your plan renewal date.") +
+        '<p style="margin:0;font-size:12.5px;line-height:1.7"><b>Payment Due Date:</b> ' + T.renewal + " " + help("Your plan renewal date.") +
           "<br><b>Available Balance:</b> $0.00 " + help("Funds already on your account.") +
           "<br><b>Top-up Amount:</b> " + money(p.price) + " " + help("Your plan price.") + "</p>" +
-        '<p style="font-size:12.5px;margin:10px 0 18px">Choose an amount between $' + TOPUP_MIN + " and $" + TOPUP_MAX + ". You are still required to pay the full amount due by " + TERM.renewal + "</p>" +
+        '<p style="font-size:12.5px;margin:10px 0 18px">Choose an amount between $' + TOPUP_MIN + " and $" + TOPUP_MAX + ". You are still required to pay the full amount due by " + T.renewal + "</p>" +
         '<label class="field" id="tu-amount-field" style="max-width:50%"><span class="f-label">Amount (before taxes)</span><span class="money"><span>$</span><input id="tu-amount" inputmode="decimal" value="' + (state.topup.amount ? state.topup.amount.toFixed(2) : "") + '"></span></label>' +
         '<p class="err" id="tu-amount-err" role="alert" hidden></p>' +
         apBlock +
@@ -484,16 +579,18 @@
 
   function viewTopupReview() {
     var t = state.topup;
+    var L = tuLine();
+    var p = L.plan;
     var apSection = t.setupAp
       ? '<hr class="rule"><div class="chg" data-note="Version with Auto Pay setup (Figma comment)">' +
           '<h3 class="center" style="margin-top:0">Auto Pay</h3><p class="review-lead" style="margin-bottom:14px">Auto Pay will be activated with the details below.</p>' +
-          '<dl class="sum spaced"><div><dt>' + plan().amountLabel + " (before taxes):</dt><dd>" + money(t.apAmount) + "</dd></div><div><dt>Payment frequency:</dt><dd>" + plan().freq + "</dd></div><div><dt>Renewal date:</dt><dd>" + TERM.renewal + "</dd></div><div><dt>Next scheduled payment:</dt><dd>" + TERM.nextPayment + "</dd></div></dl>" +
+          '<dl class="sum spaced"><div><dt>' + p.amountLabel + " (before taxes):</dt><dd>" + money(t.apAmount) + "</dd></div><div><dt>Payment frequency:</dt><dd>" + p.freq + "</dd></div><div><dt>Renewal date:</dt><dd>" + p.term.renewal + "</dd></div><div><dt>Next scheduled payment:</dt><dd>" + p.term.nextPayment + "</dd></div></dl>" +
           '<div style="max-width:420px;margin:18px auto 0">' + alertBanner() + "</div>" +
         "</div>"
       : "";
     return (
       '<div class="card flow">' +
-        '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + LINE + "</p></div>" +
+        '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + L.number + "</p></div>" +
         '<p class="review-lead">Please confirm the phone number, credit card, and amount before submitting your payment.</p>' +
         '<div class="saved-card"><span class="cc-visa">VISA</span>' + CARD + "</div>" +
         amountsList(t) + apSection +
@@ -504,14 +601,16 @@
 
   function viewTopupSuccess() {
     var t = state.topup;
+    var L = tuLine();
+    var shown = { id: L.id, number: L.number, plan: L.plan, ap: true, apAmount: t.apAmount };
     var apDone = t.setupAp
       ? '<p class="inline-done">' + smallCheck + "Auto Pay is now active!</p>" +
         '<dl class="conf"><div><dt>Confirmation #</dt><dd>31798215</dd></div><div><dt>Credit Card Used</dt><dd>' + CARD + "</dd></div></dl>" +
-        '<div style="max-width:420px;margin:0 auto">' + apLineTable(t.apAmount) + "</div>"
+        '<div style="max-width:420px;margin:0 auto">' + linesTable([shown]) + "</div>"
       : "";
     return (
       '<div class="card flow">' +
-        '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + LINE + "</p></div>" +
+        '<div class="flow-head"><h2>Top Up Now</h2><p>Topping up for ' + L.number + "</p></div>" +
         '<p class="inline-done" style="margin-top:0">' + smallCheck + "Thank You For Your Payment</p>" +
         '<dl class="conf" style="margin-bottom:16px"><div><dt>Confirmation #</dt><dd>31798214</dd></div></dl>' +
         amountsList(t) + apDone +
@@ -537,28 +636,53 @@
       var ok = !!state.topupLine;
       document.getElementById("tu-line-err").hidden = ok;
       document.getElementById("tu-line-field").classList.toggle("has-error", !ok);
-      if (ok) go("/topup/pay"); else document.getElementById("tu-line-btn").focus();
+      if (!ok) { document.getElementById("tu-line-btn").focus(); return; }
+      state.topup = topupDefaults(false);
+      go("/topup/pay");
     },
     "setup-confirm": function () {
-      var amt = validateApAmount("setup");
+      var chosen = lines().filter(function (l) { return !state.multi || document.getElementById("setup-use-" + l.id).checked; });
+      if (state.multi) document.getElementById("setup-lines-err").hidden = chosen.length > 0;
+      var amounts = {};
+      var bad = !chosen.length;
+      chosen.forEach(function (l) {
+        var a = validateApAmount("setup" + l.id, l.plan);
+        if (a === null) bad = true;
+        amounts[l.id] = a;
+      });
       var ok = validateConsent("setup-consent");
-      if (amt === null || !ok) return;
-      state.ap = true; state.apAmount = amt;
+      if (bad || !ok) return;
+      chosen.forEach(function (l) { setLineAp(l.id, true, amounts[l.id]); });
       go("/autopay/success");
     },
+    "edit-line": function (el) {
+      state.editLine = el.getAttribute("data-line");
+      go("/autopay/edit");
+    },
     "edit-save": function () {
-      var amt = validateApAmount("edit");
+      var l = lineInfo(state.multi ? state.editLine : "1");
+      var amt = validateApAmount("edit", l.plan);
       var ok = validateConsent("edit-consent");
       if (amt === null || !ok) return;
-      state.apAmount = amt; state.flash = "edited";
+      setLineAp(l.id, true, amt);
+      state.flash = "edited";
+      go("/autopay/manage");
+    },
+    "remove-line": function () {
+      var id = state.editLine;
+      setLineAp(id, false);
+      if (!anyAp()) { go("/autopay/disabled"); return; }
+      state.flash = "removed:" + id;
       go("/autopay/manage");
     },
     "disable-confirm": function () {
       if (!validateConsent("disable-consent")) return;
-      state.ap = false;
+      setLineAp("1", false);
+      setLineAp("2", false);
       go("/autopay/disabled");
     },
     "topup-pay": function () {
+      var L = tuLine();
       var input = document.getElementById("tu-amount");
       var err = document.getElementById("tu-amount-err");
       var v = parseMoney(input.value);
@@ -569,7 +693,7 @@
       var setupAp = !!(apBox && apBox.checked);
       var apAmt = state.topup.apAmount;
       if (setupAp) {
-        apAmt = validateApAmount("tuap");
+        apAmt = validateApAmount("tuap", L.plan);
         if (apAmt === null) return;
       }
       if (msg) { input.focus(); return; }
@@ -577,7 +701,7 @@
       go("/topup/review");
     },
     "topup-confirm": function () {
-      if (state.topup.setupAp) { state.ap = true; state.apAmount = state.topup.apAmount; }
+      if (state.topup.setupAp) setLineAp(tuLine().id, true, state.topup.apAmount);
       go("/topup/success");
     }
   };
@@ -657,6 +781,8 @@
     var q = new URLSearchParams();
     q.set("ap", state.ap ? "on" : "off");
     q.set("plan", state.plan);
+    if (state.multi) q.set("lines", "multi");
+    document.querySelectorAll("[data-lines]").forEach(function (b) { b.setAttribute("aria-checked", String((b.getAttribute("data-lines") === "multi") === state.multi)); });
     document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-plan") === state.plan)); });
     if (state.device === "mobile") q.set("view", "mobile");
     if (document.body.classList.contains("show-changes")) q.set("changes", "1");
@@ -671,6 +797,13 @@
     if (!e.target.closest("#m-section-menu")) toggleSectionMenu(false);
     var dev = e.target.closest("[data-device]");
     if (dev) { state.device = dev.getAttribute("data-device"); syncControls(); window.scrollTo(0, 0); return; }
+    var ln = e.target.closest("[data-lines]");
+    if (ln) {
+      state.multi = ln.getAttribute("data-lines") === "multi";
+      state.l2 = { ap: false, apAmount: PLANS[LINE2_PLAN].price };
+      state.editLine = "1"; state.topupLine = ""; state.topup = null; state.flash = null;
+      render(); return;
+    }
     var pl = e.target.closest("[data-plan]");
     if (pl) {
       state.plan = pl.getAttribute("data-plan");
@@ -682,6 +815,7 @@
     if (ap) {
       state.ap = ap.getAttribute("data-ap") === "on";
       state.apAmount = plan().price; state.topup = null;
+      state.l2 = { ap: false, apAmount: PLANS[LINE2_PLAN].price };
       render(); return;
     }
   });

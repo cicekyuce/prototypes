@@ -12,6 +12,17 @@ A **Plan** toggle shows the same Auto Pay setup for three prepaid plan types:
 | 6 Month | 6 Month 5G+ Canada-U.S. 15GB per month ($150/6 months) | 6-Month Amount, every 6 months | Every month (15GB), separate from the 6-month Auto Pay |
 | Monthly | Total Freedom 125GB + Roam Beyond 5GB ($65/mo.) | Monthly Amount, once a month | At monthly renewal |
 
+A **Lines** toggle switches between a single-line and a multi-line account. Multi-line adds
+(604) 210-0587 on the 6 Month plan with Auto Pay **OFF**:
+
+- Manage Auto Pay lists every line (Prepaid Line(s) / Auto Pay ON-OFF / Amount / Frequency /
+  Next payment) with an **Edit** link per line. Editing an OFF line adds it to Auto Pay with the
+  saved card; Remove Autopay on one line only removes that line.
+- Set Up Auto Pay shows one block per line (checkbox, amount, frequency and dates from that
+  line's plan) and one withdrawal banner.
+- Confirmations list every line; the Set Up confirmation shows a first-payment banner per line.
+- Top Up lets you choose either line; the optional Auto Pay box uses the chosen line's plan.
+
 ## What changes
 
 1. **Auto Pay follows the plan term**
@@ -37,9 +48,9 @@ A **Plan** toggle shows the same Auto Pay setup for three prepaid plan types:
 
 ## Prototype controls
 
-Top bar: Auto Pay Off/On, Plan Yearly/6 Month/Monthly, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
+Top bar: Auto Pay Off/On, Plan Yearly/6 Month/Monthly, Lines Single/Multi, View Desktop/Mobile (mobile follows the Freedom mobile web pattern: hamburger header, blue section
  dropdown instead of tabs, full-width buttons, stacked tables, accordion footer), **Highlight changes** (dashed outline +
-label on every new or changed element). State is in the URL: `?ap=on|off&plan=yearly|sixmonth|monthly&view=mobile&changes=1` (phones under 600px open in Mobile by default).
+label on every new or changed element). State is in the URL: `?ap=on|off&plan=yearly|sixmonth|monthly&lines=multi&view=mobile&changes=1` (phones under 600px open in Mobile by default).
 
 Routes: `#/overview`, `#/usage`, `#/billing`, `#/autopay/setup|success|manage|edit|disable|disabled`,
 `#/topup`, `#/topup/pay`, `#/topup/review`, `#/topup/review-ap`, `#/topup/success`, `#/topup/success-ap`.
