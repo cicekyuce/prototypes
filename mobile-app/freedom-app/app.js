@@ -1027,7 +1027,7 @@
   /* ---------- Notifications inbox + Message Centre (embedded pages) ---------- */
   function openInbox() {
     const f = $("inbox-frame");
-    if (!f.getAttribute("src")) f.src = "inbox/?v=20261222c#/inbox";
+    if (!f.getAttribute("src")) f.src = "inbox/?v=20261222d#/inbox";
     else f.contentWindow.postMessage({ type: "fm-open" }, "*");
   }
   const MC_URL = "../../my-account-web/crtc-message-centre/";

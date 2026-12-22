@@ -668,3 +668,5 @@ body { display: block; min-height: 0; padding: 0; background: var(--greyscale-99
 .preview-bar { padding: 14px 16px 12px; border-radius: 24px 24px 0 0; }
 html, body, .screen, .preview-sheet { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
+/* Pill CTA, like the other buttons in the app */
+.preview-cta { border-radius: 100px; }
