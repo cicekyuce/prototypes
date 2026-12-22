@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Freedom Mobile App</title>
+  <link rel="stylesheet" href="base.css?v=20261222a" />
+  <link rel="stylesheet" href="app.css?v=20261222a" />
+  <link rel="stylesheet" href="pages.css?v=20261222a" />
+</head>
+<body>
+  <aside class="side-note">
+    <a class="btn-link crumb" href="../../">← Cicek's prototypes</a>
+    <p class="side-eyebrow">Mobile app</p>
+    <h1>Freedom Mobile App</h1>
+    <p>Sign in with Face ID (iOS) or fingerprint (Android), then browse the app with the top menu and the bottom tabs.</p>
+    <div class="side-block">
+      <p class="side-label">Platform</p>
+      <div class="seg" role="radiogroup" aria-label="Platform">
+        <button type="button" role="radio" data-platform="ios" aria-checked="true">iOS</button>
+        <button type="button" role="radio" data-platform="android" aria-checked="false">Android</button>
+      </div>
+    </div>
+    <ol class="side-steps" id="side-steps"></ol>
+    <div class="side-block sim" id="sim">
+      <p class="side-label">Biometric sensor</p>
+      <p class="side-hint sim-hint" id="sim-hint">Waiting for a Face ID prompt.</p>
+      <div class="sim-btns">
+        <button type="button" class="sim-btn ok" id="sim-match" disabled>Recognized</button>
+        <button type="button" class="sim-btn ko" id="sim-nomatch" disabled>Not recognized</button>
+      </div>
+      <p class="side-hint">The scan is recognized automatically after 2 seconds.</p>
+    </div>
+    <p class="side-links"><button class="btn-link" type="button" id="reset-demo">Restart from the lock screen</button> · <button class="btn-link" type="button" id="toggle-notes">Screens</button></p>
+  </aside>
+
+  <div class="device" id="device" role="application" aria-label="Phone prototype">
+    <div class="status-bar" id="status-bar">
+      <span class="sb-time" id="sb-time">9:41</span>
+      <span class="sb-island"></span>
+      <span class="sb-icons" aria-hidden="true">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+        <span class="sb-carrier">5G+</span>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span>
+    </div>
+
+    <!-- Phone lock screen -->
+    <section class="screen os-lock" id="scr-lock" hidden>
+      <svg class="lock-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <p class="lock-date" id="lock-date">Thursday, October 29</p>
+      <p class="lock-time" id="lock-time">9:41</p>
+      <div class="lock-spacer"></div>
+      <button class="lock-unlock" type="button" id="lock-unlock">Swipe up or tap to open</button>
+    </section>
+
+    <!-- Phone home screen -->
+    <section class="screen os-home" id="scr-home" hidden>
+      <div class="os-widget">
+        <p class="os-widget-date" id="os-date">Thursday, October 29</p>
+        <p class="os-widget-time" id="os-clock">9:41</p>
+      </div>
+      <div class="os-grid">
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-calendar"><b id="cal-day">29</b></span><span>Calendar</span></button>
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-photos"></span><span>Photos</span></button>
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-camera"></span><span>Camera</span></button>
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-mail"></span><span>Mail</span></button>
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-maps"></span><span>Maps</span></button>
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-weather"></span><span>Weather</span></button>
+        <button class="os-app" type="button" data-not-in-prototype><span class="os-icon i-clock"></span><span>Clock</span></button>
+        <button class="os-app" type="button" id="open-freedom"><span class="os-icon i-freedom"></span><span>Freedom</span></button>
+      </div>
+      <div class="os-dock">
+        <button class="os-app" type="button" data-not-in-prototype aria-label="Phone"><span class="os-icon i-phone"></span></button>
+        <button class="os-app" type="button" data-not-in-prototype aria-label="Safari"><span class="os-icon i-safari"></span></button>
+        <button class="os-app" type="button" data-not-in-prototype aria-label="Messages"><span class="os-icon i-messages"></span></button>
+        <button class="os-app" type="button" data-not-in-prototype aria-label="Music"><span class="os-icon i-music"></span></button>
+      </div>
+    </section>
+
+    <!-- 1. First app launch -->
+    <section class="screen welcome" id="scr-welcome" hidden>
+      <div class="signin-notice" id="signin-notice" role="status">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor"/></svg>
+        <p><strong>New! Signing in just got easier.</strong><span>Use your email address and password to access your account. No PIN required.</span></p>
+        <button class="signin-notice-close" type="button" id="signin-notice-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="welcome-main">
+        <img class="welcome-logo" src="assets/freedom-logo-white.svg" alt="Freedom" />
+        <div class="welcome-art" role="img" aria-label="Customer smiling while using her phone"></div>
+        <h1>We've updated your login experience.</h1>
+        <p>Phone number and PIN sign-in have been replaced with email and password. Complete a one-time update to keep using My Account. Nothing else changes, including your plan and billing.</p>
+        <button class="btn btn-primary btn-block" type="button" data-not-in-prototype>Update My Account login</button>
+      </div>
+      <div class="welcome-foot">
+        <p>I've already updated my login.</p>
+        <button class="btn btn-block welcome-outline" type="button" id="open-drawer">Sign in to My Account</button>
+      </div>
+    </section>
+
+    <!-- Biometric not recognized or cancelled (Freedom screen) -->
+    <section class="screen flow" id="scr-again" hidden>
+      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /><button class="back-pill" type="button" id="again-back">Back</button></header>
+      <div class="flow-body">
+        <div class="card again">
+          <h1>Sign in.</h1>
+          <p class="lede">Choose how you'd like to sign in.</p>
+          <div class="field filled locked"><span class="field-label">Email</span><span class="locked-value" id="again-email">cyucezeytinci@freedommobile.ca</span></div>
+          <button class="btn btn-primary btn-block" type="button" id="again-bio"><span id="again-bio-label">Continue with Face ID</span></button>
+          <button class="btn btn-outline btn-block" type="button" id="again-password">Use password</button>
+          <button class="text-link chev again-link" type="button" id="again-other">Sign in with a different account</button>
+          <button class="text-link again-link again-cancel" type="button" id="again-cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Sign in -->
+    <section class="screen flow" id="scr-signin" hidden>
+      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /><button class="back-pill" type="button" id="signin-back">Back</button></header>
+      <form class="flow-body" id="signin-form" novalidate>
+        <div class="card">
+          <h1 id="signin-title">Sign in.</h1>
+          <p class="lede" id="signin-lede">Please enter your email &amp; password below.</p>
+          <label class="field" id="email-field">
+            <span class="field-label">Email</span>
+            <input id="email" type="email" autocomplete="username" placeholder="Email" />
+            <button class="field-icon" type="button" id="clear-email" aria-label="Clear email"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          </label>
+          <label class="field" id="password-field">
+            <span class="field-label">Password</span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Password" />
+            <button class="field-icon" type="button" id="toggle-password" aria-label="Show password" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </label>
+          <p class="field-error" id="signin-error" hidden></p>
+          <button class="text-link" type="button" data-not-in-prototype>Forgot password?</button>
+          <button class="btn btn-primary btn-block" type="submit">Continue</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Account verification: choose channel -->
+    <section class="screen flow" id="scr-verify" hidden>
+      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /><button class="back-pill" type="button" data-back="signin">Back</button></header>
+      <form class="flow-body" id="verify-form" novalidate>
+        <div class="card">
+          <h1>Account verification.</h1>
+          <p class="lede">How do you want to receive your security code?</p>
+          <label class="field option">
+            <span class="field-label">Phone number</span>
+            <span class="option-value">********94</span>
+            <input type="radio" name="channel" value="sms" />
+            <span class="radio" aria-hidden="true"></span>
+          </label>
+          <label class="field option">
+            <span class="field-label">Email</span>
+            <span class="option-value" id="masked-email">e***l@address.com</span>
+            <input type="radio" name="channel" value="email" />
+            <span class="radio" aria-hidden="true"></span>
+          </label>
+          <p class="field-error" id="verify-error" hidden>Choose how you want to receive your code.</p>
+          <button class="btn btn-primary btn-block" type="submit">Continue</button>
+          <p class="help-row">Need help? <button class="text-link chev" type="button" data-not-in-prototype>Message an agent</button></p>
+          <p class="help-row">New to Freedom? <button class="text-link chev" type="button" data-not-in-prototype>Create an account</button></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Enter code -->
+    <section class="screen flow" id="scr-code" hidden>
+      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /><button class="back-pill" type="button" data-back="verify">Back</button></header>
+      <form class="flow-body" id="code-form" novalidate>
+        <div class="card">
+          <h1>Account verification.</h1>
+          <p class="lede">We sent a code to <span id="code-dest">********94</span></p>
+          <!-- Single field, textContentType="oneTimeCode" (iOS) / autocomplete="one-time-code" so the OS can offer the code -->
+          <label class="field code-field" id="code-field">
+            <span class="field-label">Enter code</span>
+            <input id="code" type="text" inputmode="none" autocomplete="one-time-code" maxlength="6" placeholder="Enter code" readonly />
+          </label>
+          <p class="field-ok" id="code-ok" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="code-ok-text">Code filled from Messages</span></p>
+          <p class="field-error" id="code-error" hidden></p>
+          <p class="resend">Didn’t get a code? <button class="text-link" type="button" id="resend">Resend</button></p>
+          <button class="btn btn-primary btn-block" type="submit" id="code-submit">Continue</button>
+          <p class="help-row">Need help? <button class="text-link chev" type="button" data-not-in-prototype>Message an agent</button></p>
+          <p class="help-row">New to Freedom? <button class="text-link chev" type="button" data-not-in-prototype>Create an account</button></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Biometric enrollment offer (after first successful sign-in) -->
+    <section class="screen flow" id="scr-enroll" hidden>
+      <header class="flow-head"><img src="assets/freedom-logo.svg" alt="Freedom" /><button class="back-pill" type="button" id="enroll-back">Back</button></header>
+      <div class="flow-body">
+        <div class="card enroll">
+          <span class="enroll-ico" aria-hidden="true"><span class="ico-face"><svg class="fid-glyph" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M4 14V9a5 5 0 015-5h5M34 4h5a5 5 0 015 5v5M44 34v5a5 5 0 01-5 5h-5M14 44H9a5 5 0 01-5-5v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17v4M32 17v4M24 18v10h-2.5M18 33c3.5 3 8.5 3 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ico-fp"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 14a16 16 0 0124 0"/><path d="M9 24a15 15 0 0130 0v3"/><path d="M15 34c1.5-3 2-6 2-10a7 7 0 0114 0c0 5-.8 9-2.5 13"/><path d="M24 24c0 6-1.5 11-4.5 15"/><path d="M33 34c-.6 2.4-1.4 4.6-2.6 6.6"/></g></svg></span></span>
+          <h1 id="enroll-title">Sign in faster with Face ID</h1>
+          <p class="enroll-lede" id="enroll-lede">Skip your password and security code next time.</p>
+          <ul class="enroll-list">
+            <li>Use face or fingerprint ID to sign in to the Freedom app</li>
+            <li>Your face or fingerprint stays on your phone. Freedom never sees it or stores it</li>
+            <li>Turn it off anytime in My Account</li>
+          </ul>
+          <button class="btn btn-primary btn-block" type="button" id="enroll-on">Turn on Face ID</button>
+          <button class="btn btn-outline btn-block" type="button" id="enroll-skip">Not now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- My Account (profile settings icon) -->
+    <section class="screen fm-page" id="scr-account" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-up aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>My Account</h1></header>
+      <div class="fm-body">
+        <nav class="fm-list" aria-label="My Account">
+          <button class="fm-row" type="button" data-go="profile"><span>My profile</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-go="features"><span>Manage network features</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-not-in-prototype><span>Manage notification settings</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" id="acc-bio"><span>Manage biometric login</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-go="sim"><span>Manage SIM/eSIM</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-not-in-prototype><span>Contact us</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </nav>
+        <button class="fm-logout" type="button" id="acc-logout">Logout</button>
+      </div>
+    </section>
+
+    <!-- Manage biometric login -->
+    <section class="screen fm-page" id="scr-settings" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-back="account" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Manage biometric login</h1></header>
+      <div class="fm-body">
+        <h2 class="fm-h" id="set-h">Sign in faster with Face ID or Touch ID.</h2>
+        <p class="fm-p" id="set-lede">Use your Face ID or Touch ID to log in faster.</p>
+        <button class="fm-link" type="button" id="set-learn">Learn more about biometric login<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="fm-toggle-row">
+          <span class="fm-toggle-label" id="set-bio-title">Biometric login</span>
+          <button class="fm-toggle" type="button" role="switch" aria-checked="true" id="set-bio" aria-labelledby="set-bio-title"><span class="tog-txt">ON</span><span class="tog-knob"></span></button>
+        </div>
+        <p class="fm-note" id="set-bio-sub" hidden></p>
+      </div>
+    </section>
+
+    <!-- Learn more about biometric login -->
+    <section class="screen fm-page" id="scr-learn" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-back="settings" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Biometric usage</h1></header>
+      <div class="fm-body">
+        <h2 class="fm-h">About biometric login.</h2>
+        <p class="fm-p">Biometric login lets you access your account faster using <span id="learn-how">Face ID or Touch ID</span> instead of your password.</p>
+        <p class="fm-p">Biometric verification is performed by your device. Freedom Mobile does not collect or store your biometric information.</p>
+        <p class="fm-p">For your security, only your own biometrics should be saved on this device. Anyone whose face or fingerprint is saved on this device may be able to access your account.</p>
+        <p class="fm-p">If your device is lost or stolen, contact us right away. You can turn off biometric login at any time and continue to log in with your password. To learn more, see our <a href="#" data-not-in-prototype>Privacy Policy</a>.</p>
+      </div>
+    </section>
+
+    <!-- Simulated phone Settings (opened from the set-up message) -->
+    <section class="screen os-set" id="scr-os" hidden></section>
+
+    <!-- Signed in: Overview (Home tab) -->
+    <section class="screen app-page" id="scr-done" data-tab="home" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <div data-hi></div>
+        <div class="ap-promo" id="ov-banner">
+          <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22 24 8l17 14v18a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M16 27a11 11 0 0 1 16 0M19.5 31a6 6 0 0 1 9 0"/><circle cx="24" cy="35" r="1.2" fill="#fff"/></svg>
+          <p><b>Great news! You're eligible to add affordable and reliable home internet with Freedom. <a href="#" data-not-in-prototype>Explore plans ›</a></b><span>Questions? <a href="#" data-not-in-prototype>Learn more ›</a></span></p>
+          <button type="button" class="ap-promo-x" id="ov-banner-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="ap-card ap-center">
+          <p class="ap-label">Amount Due</p>
+          <p class="ap-amount">$0.00</p>
+          <p class="ap-fine">Due on: Oct. 24, 2026</p>
+          <dl class="ap-dl">
+            <dt>Bill Period:</dt><dd>Dec. 10, 2026 - Jan. 09, 2027</dd>
+            <dt>Auto Pay:</dt><dd>Oct. 23, 2026</dd>
+          </dl>
+          <button class="btn btn-primary btn-block" type="button" data-go="pay">Pay now</button>
+          <button class="ap-plain" type="button" data-go="autopay">Manage Auto Pay</button>
+        </div>
+
+        <h2 class="ap-h">Roam Beyond Data <i class="i i-help"></i></h2>
+        <div class="ap-card">
+          <p class="ap-usage"><b>10GB</b> used / 60GB total</p>
+          <div class="ap-bar"><span style="width: 17%"></span></div>
+          <p class="ap-pct">17% of total data used</p>
+        </div>
+        <div class="ap-card ap-links">
+          <button class="ap-row" type="button" data-go="usage">View All Usage Details<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="addons">Add a One-Time Pass<i class="i i-chev"></i></button>
+        </div>
+
+        <h2 class="ap-h">My Services</h2>
+        <p class="ap-sub">Review and manage your lines, device and plan all in one place.</p>
+        <div class="ap-card">
+          <p class="ap-eyebrow">My Lines</p>
+          <p class="ap-title">You have 2 line(s) on your account</p>
+          <button class="ap-more" type="button" data-go="profile">View profile for more information<i class="i i-chev"></i></button>
+          <button class="btn btn-primary btn-block" type="button" data-not-in-prototype>Add a line</button>
+        </div>
+        <div class="ap-card">
+          <p class="ap-eyebrow">MyTab + TradeUp</p>
+          <p class="ap-title">iPhone 15 128GB Black</p>
+          <p class="ap-price"><b>$0</b>/mo.</p>
+          <p class="ap-fine ap-gap">MyTab+TradeUp End Date: Sep. 28, 2028</p>
+          <button class="btn btn-primary btn-block" type="button" data-go="services">View Device Details</button>
+        </div>
+        <div class="ap-card">
+          <p class="ap-eyebrow">My Plan</p>
+          <p class="ap-title">Total Freedom 250GB + Roam Beyond 20GB</p>
+          <p class="ap-price"><b>$75</b>/mo.</p>
+          <p class="ap-fine ap-gap">Activation Date: Sep. 28, 2026</p>
+          <button class="btn btn-primary btn-block" type="button" data-go="services">View plan details</button>
+        </div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Pay my bill (Overview › Pay now, Billing › Pay now) -->
+    <section class="screen app-page" id="scr-pay" data-tab="home" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <form class="ap-card" id="pay-form" novalidate>
+          <h2 class="ap-card-h ap-center">Pay My Bill</h2>
+          <p class="ap-intro ap-center">We support payment by Visa, Mastercard, American Express, and Discover.</p>
+          <hr />
+          <p class="ap-q">Pay by credit card</p>
+          <label class="ap-check"><input type="radio" name="pay-card" value="visa" checked /><span class="box"></span><span class="visa">VISA</span><b>Visa - xxxx 1000</b></label>
+          <label class="ap-check"><input type="radio" name="pay-card" value="other" /><span class="box"></span><span>Pay with another credit card</span></label>
+          <hr class="ap-inset" />
+          <p class="ap-q">Payment amount</p>
+          <label class="ap-check"><input type="radio" name="pay-amt" value="full" /><span class="box"></span><span>Pay in full</span></label>
+          <label class="ap-check"><input type="radio" name="pay-amt" value="partial" checked /><span class="box"></span><span>Pay partial amount</span></label>
+          <div id="pay-partial">
+            <p class="ap-small">Choose an amount between $5 and $2500. You are still required to pay the full balance due by Oct. 24, 2026</p>
+            <label class="ap-field"><span>Amount</span><input id="pay-amount" type="text" inputmode="decimal" autocomplete="off" /></label>
+            <p class="field-error" id="pay-error" hidden>Enter an amount between $5 and $2500.</p>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Confirm and pay now</button>
+          <button class="btn btn-outline btn-block" type="button" data-up>Cancel</button>
+        </form>
+      </main>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Manage Auto Pay -->
+    <section class="screen app-page" id="scr-autopay" data-tab="billing" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <div class="ap-card ap-center">
+          <h2 class="ap-card-h">Manage Auto Pay</h2>
+          <p class="ap-intro">Manage your Auto Pay settings below.</p>
+          <hr />
+          <p class="ap-q">Active Credit Card</p>
+          <p class="ap-cc"><span class="visa boxed">VISA</span><b>Visa - xxxx 1000</b><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></p>
+          <hr />
+          <button class="btn btn-outline btn-block" type="button" data-go="done">Back to overview</button>
+        </div>
+      </main>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- My Plan & Device (Services tab) -->
+    <section class="screen app-page" id="scr-services" data-tab="services" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <div data-hi></div>
+        <div class="ap-card ap-center ap-hero"><h1>Plan &amp; Device Details</h1><p>Review and manage your plan and device for your needs.</p></div>
+        <div class="ap-card">
+          <p class="ap-eyebrow">My Plan</p>
+          <p class="ap-title">Total Freedom 250GB + Roam Beyond 20GB</p>
+          <p class="ap-price ap-big"><b>$75</b> /mo.</p>
+          <button class="btn btn-primary" type="button" data-go="plan-change">Change my plan</button>
+          <hr />
+          <p class="ap-caps">Data:</p>
+          <ul class="ap-ul"><li>250GB (CANADA + U.S. + Mexico)</li><li>20GB (Roam Beyond destinations)</li></ul>
+          <p class="ap-caps">Talk (Canada + U.S. + Mexico + Roam Beyond):</p>
+          <ul class="ap-ul"><li>Unlimited calls to Canada from Canada, the U.S., Mexico, and other included destinations</li><li>Unlimited calls to the U.S. or Mexico from Canada</li><li>Unlimited domestic calling while in the U.S., Mexico, and other included destinations</li><li>Unlimited incoming calls</li></ul>
+          <p class="ap-caps">Text (Canada + U.S. + Mexico + Roam Beyond):</p>
+          <ul class="ap-ul"><li>Unlimited global text, picture, and video messaging</li></ul>
+          <hr />
+          <p class="ap-caps">Additional features</p>
+          <ul class="ap-checks"><li>Voicemail+</li><li>Call Control (Caller ID, Missed Call Alerts, Conference Calling, Call Forwarding, Call Waiting)</li><li>Standard long-distance rates apply for calls to other international destinations</li><li>Roam Beyond destinations subject to change (may be added/removed); see current destination list <a href="#" data-not-in-prototype>here</a></li><li>Mexico and other international destinations roaming is not available to Deposit Program customers</li><li>Eligible for $5/month Bundle credit with activation of Freedom Home Internet service</li></ul>
+          <p class="ap-ulinks"><a href="#" data-not-in-prototype>View Roaming Rates</a><a href="#" data-not-in-prototype>View International Calling Rates</a></p>
+        </div>
+        <div class="ap-card ap-links">
+          <button class="ap-row" type="button" data-not-in-prototype>Coverage Map<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="addons">Purchase Add-Ons<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="features">Manage Features<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="sim">Manage SIM/eSIM<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>Change Phone Number<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>Redeem Promo Code<i class="i i-chev"></i></button>
+        </div>
+        <h2 class="ap-h">My Current Add-Ons</h2>
+        <div data-addon></div>
+        <h2 class="ap-h">My Device</h2>
+        <div data-device></div>
+        <div class="ap-card">
+          <p class="ap-card-h ap-sm">Prepayment Details</p>
+          <dl class="ap-kv">
+            <dt>Collected upfront <i class="i i-help"></i></dt><dd>$250.00</dd>
+            <dt>Remaining balance to be applied to my bill <i class="i i-help"></i></dt><dd>$250.00</dd>
+            <dt>Monthly amount to be applied to my bill <i class="i i-help"></i></dt><dd>-$10.42/mo.</dd>
+          </dl>
+        </div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Change my plan -->
+    <section class="screen app-page" id="scr-plan-change" data-tab="services" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <div class="ap-card ap-center ap-hero"><h1>Change Your Plan</h1><p>Below you can compare the features in your existing plan with other available options.</p></div>
+        <p class="ap-crumbs"><button type="button" data-go="services">Plan &amp; Device Details</button><i class="i i-chev"></i><span>Select Your New Plan</span></p>
+        <hr class="ap-rule" />
+        <h2 class="ap-h ap-h-lg">Select Your New Plan</h2>
+        <p class="ap-p">Whether you’re looking for more data or more coverage outside of Canada, we have great affordable options for you. Keep in mind: Plans can be changed once per billing period and your special offers and bonus data may take up to 30 days to be applied.</p>
+        <div id="plan-list"></div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Add-ons & passes (Shop drawer) -->
+    <section class="screen app-page" id="scr-addons" data-tab="" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <div class="ap-card ap-center ap-hero"><h1>Purchase an Add-On</h1><p>Get the most out of your plan and the freedom to stay connected wherever you go.</p></div>
+        <h2 class="ap-h">My Current Add-Ons</h2>
+        <p class="ap-p">You have no active One-Time Passes</p>
+        <div data-addon></div>
+        <h2 class="ap-h">Available Add-Ons</h2>
+        <div class="ap-card"><p class="ap-p ap-m0">No add-ons are available for this line right now.</p></div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Usage details (Usage tab) -->
+    <section class="screen app-page" id="scr-usage" data-tab="usage" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <div data-hi></div>
+        <div class="ap-card ap-center ap-hero"><h1>View Your Usage</h1><p>Up-to-date usage details for your current billing cycle.</p><p>18 day(s) left until your plan refreshes</p></div>
+        <h2 class="ap-h">Roam Beyond Data <i class="i i-help"></i></h2>
+        <div class="ap-card">
+          <p class="ap-usage"><b>10GB</b> used / 60GB total</p>
+          <div class="ap-bar"><span style="width: 17%"></span></div>
+          <p class="ap-pct"><b>17%</b> of total data used</p>
+        </div>
+        <div class="ap-card ap-links">
+          <button class="ap-row" type="button" data-not-in-prototype>View Usage History<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>View Coverage Map<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="addons">Add a One-Time Pass<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="services">View Plan Details<i class="i i-chev"></i></button>
+        </div>
+        <h2 class="ap-h">Talk</h2>
+        <div class="ap-card ap-pair"><span>Freedom</span><span>204 minutes</span></div>
+        <h2 class="ap-h">Text</h2>
+        <div class="ap-card ap-pair"><span>Freedom</span><span>78 texts</span></div>
+        <h2 class="ap-h">Roaming</h2>
+        <div class="ap-card">
+          <p class="ap-title ap-light">Nothing to report as of yet</p>
+          <p class="ap-p">All of our plans include flexible roaming data options. Planning on travelling? Consider purchasing a One-Time Pass.</p>
+          <button class="btn btn-primary btn-block" type="button" data-go="addons">View One-Time Passes</button>
+        </div>
+        <div class="ap-card ap-links"><button class="ap-row" type="button" data-not-in-prototype>Manage Data Roaming Cap<i class="i i-chev"></i></button></div>
+        <div class="ap-card">
+          <p class="ap-eyebrow ap-dark">Need more data?</p>
+          <p class="ap-title ap-light">Add more data any time without changing your plan</p>
+          <button class="btn btn-outline btn-block" type="button" data-go="addons">See all One-Time Passes</button>
+        </div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Billing details (Billing tab) -->
+    <section class="screen app-page" id="scr-billing" data-tab="billing" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <div data-hi></div>
+        <div class="ap-card ap-center ap-hero"><h1>Billing Details</h1><p>Up-to-date billing details for your current billing cycle.</p></div>
+        <h2 class="ap-h">My Latest Bill</h2>
+        <div class="ap-card">
+          <p class="ap-label">Payment Due</p>
+          <p class="ap-amount ap-left">$0.00</p>
+          <p class="ap-fine">Due on: Oct. 24, 2026</p>
+          <button class="btn btn-primary btn-block" type="button" data-go="pay">Pay now</button>
+          <hr />
+          <p class="ap-p">Billing Period: Dec. 10, 2026 - Jan. 09, 2027</p>
+          <p class="ap-sum"><b>Balance Forward:</b>$0.00</p>
+          <p class="ap-sum"><b>Current Charges:</b>$0.00</p>
+          <p class="ap-sum ap-total"><b>Total Due:</b>$0.00</p>
+          <p class="ap-small">Current charges includes any credits and adjustments applied during the billing period.</p>
+          <hr />
+          <p class="ap-p ap-m0">Auto Pay enabled. Payment will be withdrawn Oct. 23, 2026.</p>
+        </div>
+        <div class="ap-card ap-links">
+          <button class="ap-row" type="button" data-go="autopay">Manage Auto Pay<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>Download Auto Pay Form<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>Understanding Your Bill<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>View Bill History<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>View Payment History<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>View Adjustment History<i class="i i-chev"></i></button>
+        </div>
+        <h2 class="ap-h">My Device</h2>
+        <div data-device></div>
+        <h2 class="ap-h">My Bill History</h2>
+        <div class="ap-card ap-note">No billing history.</div>
+        <h2 class="ap-h">My Payment History</h2>
+        <div class="ap-card ap-note">No payment history to report</div>
+        <h2 class="ap-h">My Adjustment History</h2>
+        <div class="ap-card ap-note">No adjustment history.</div>
+        <p class="ap-ccts">Do you have a complaint regarding a telecom or residential TV service that we haven’t been able to resolve? The independent Commission for Complaints for Telecom-television Services (CCTS) may be able to assist you free of charge: <a href="#" data-not-in-prototype>www.ccts-cprst.ca</a> or 1-888-221-1687</p>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- My profile (top menu › profile icon › My profile; Overview › View profile) -->
+    <section class="screen app-page" id="scr-profile" data-tab="" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <div class="ap-card ap-center ap-hero"><h1>My Profile</h1><p>Manage your personal information and account details.</p></div>
+        <h2 class="ap-h ap-h-lg">Personal Information</h2>
+        <p class="ap-name">Cicek Yuce Zeytinci</p>
+        <p class="ap-fine ap-gap">Service Activated On: Sep. 28, 2026</p>
+        <div class="ap-card ap-prof">
+          <div class="pf-row"><div><b>Account Number</b><span id="acct-num" hidden>8 1047 2265</span></div><button class="ap-edit" type="button" id="acct-show">Show<i class="i i-eye"></i></button></div>
+          <div class="pf-row"><div><b>Active Line(s)</b><span class="pf-line"><i class="i i-check"></i>(604) 210-1365</span><span class="pf-line"><i class="i i-check"></i>(604) 210-1633</span></div><button class="ap-edit" type="button" data-not-in-prototype>Add A Line<i class="i i-plus"></i></button></div>
+          <div class="pf-row"><div><b>Permission Level</b><span>Account Holder</span></div></div>
+          <div class="pf-row"><div><b>Address</b><span>370 Columbia St<br />Vancouver, BC<br />V6A4J1</span><p class="pf-note"><i class="i i-info"></i>Address cannot be edited in My Account. To update your address, please contact us or visit a store.</p></div></div>
+          <div class="pf-row"><div><b>Contact Number</b><span>(604) 210-1633</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+          <div class="pf-row"><div><b>Email</b><span>cyucezeytinci@freedommobile.ca</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+          <div class="pf-row"><div><b>Credit Card</b><span>Visa - xxxx 1000</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+          <div class="pf-row"><div><b>Username</b><span>cyucezeytinci@freedommobile.ca</span><p class="pf-note"><i class="i i-warn"></i>Username cannot be edited in My Account. To update your username, please contact us or visit a store.</p></div></div>
+          <div class="pf-row"><div><b>Password</b><span>xxxxxxxx</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+          <div class="pf-row"><div><b>Multi-factor Authentication</b><span>(604) 210-1365</span><span>cyucezeytinci@freedommobile.ca</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+          <div class="pf-row"><div><b>Account Security PIN</b><span>xxxx</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+          <div class="pf-row"><div><b>Voicemail Password</b><span>xxxxx xxxxx</span></div><button class="ap-edit" type="button" data-not-in-prototype>Edit<i class="i i-edit"></i></button></div>
+        </div>
+        <div class="ap-card ap-links">
+          <button class="ap-row" type="button" data-go="messages">Message Centre<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-go="messages/preferences">Manage Notification Preferences<i class="i i-chev"></i></button>
+          <button class="ap-row" type="button" data-not-in-prototype>Suspend your service<i class="i i-chev"></i></button>
+        </div>
+        <h2 class="ap-h ap-h-lg">0 Additional Account Users</h2>
+        <div class="ap-card">
+          <p class="ap-card-h ap-sm">Create A New User</p>
+          <p class="ap-p ap-m0">You can manage all users in your household from a single profile. Select 'Create A New User' from the menu to get started.</p>
+        </div>
+        <div class="ap-card ap-links"><button class="ap-row" type="button" data-not-in-prototype>Create a new user<i class="i i-chev"></i></button></div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Manage network features (My Account menu) -->
+    <section class="screen app-page" id="scr-features" data-tab="services" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <div class="ap-card">
+          <h2 class="ap-card-h ap-center">Manage My Features</h2>
+          <div id="feature-list"></div>
+        </div>
+      </main>
+      <div data-tnc></div>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Manage SIM/eSIM (My Account menu, Plan & Device) -->
+    <section class="screen app-page" id="scr-sim" data-tab="services" hidden>
+      <div class="ap-head" data-head></div>
+      <main class="ap-main">
+        <button class="ap-back" type="button" data-up><i class="i i-left"></i>Back</button>
+        <div data-hi></div>
+        <form class="ap-card" id="sim-form" novalidate>
+          <h2 class="ap-card-h ap-center">Change SIM Card</h2>
+          <p class="ap-intro ap-center">Your SIM (Subscriber Identity Module) card is what connects your Freedom Mobile service to your device.</p>
+          <hr />
+          <p class="ap-q ap-q-lg">Choose SIM Card Type</p>
+          <button class="btn btn-block ap-grey" type="button" disabled>View Current eSIM</button>
+          <label class="ap-check ap-check-lg"><input type="radio" name="sim-type" value="physical" checked /><span class="box"></span><span>Physical SIM Card</span></label>
+          <div id="sim-physical">
+            <p class="ap-small">Visit our retail locations or selected partners to obtain a physical SIM card. If we’ve texted you regarding a complimentary SIM upgrade to a compatible 5G SIM, visit us in-store.</p>
+            <label class="ap-field"><span>New SIM Card Number</span><input id="sim-number" type="text" inputmode="numeric" maxlength="20" autocomplete="off" /></label>
+            <p class="field-error" id="sim-number-error" hidden>Enter the 19 or 20-digit number printed on your SIM card.</p>
+          </div>
+          <hr />
+          <label class="ap-check ap-check-lg"><input type="radio" name="sim-type" value="esim" /><span class="box"></span><span>eSIM</span></label>
+          <hr />
+          <p class="ap-q ap-q-lg ap-m0">Account Verification</p>
+          <p class="ap-small">To keep you account secure, you'll need to enter a security code sent to your phone number.</p>
+          <label class="ap-field ap-select"><span>Delivery Method</span><select id="sim-delivery"><option value="" selected></option><option value="sms">Text message to (604) 210-1633</option><option value="email">Email to c***i@freedommobile.ca</option></select></label>
+          <p class="field-error" id="sim-delivery-error" hidden>Choose how you want to receive your code.</p>
+          <button class="btn btn-block ap-dark-outline" type="button" id="sim-send">Send Code</button>
+          <label class="ap-field" id="sim-code-field" hidden><span>Security Code</span><input id="sim-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+          <p class="field-error" id="sim-code-error" hidden>Enter the 6-digit code we sent you.</p>
+          <hr />
+          <label class="ap-check ap-check-top"><input type="checkbox" id="sim-accept" /><span class="box"></span><span>I accept that upon updating my SIM, my Freedom Mobile service will be transferred to the new SIM card and my current card will become inactive immediately.</span></label>
+          <p class="field-error" id="sim-accept-error" hidden>Accept the terms to continue.</p>
+          <p class="ap-italic">An eSIM is a great way to get access to our growing 5G network. If you’ve received a text letting you know your SIM is incompatible with our growing 5G network, an eSIM is a great option to access 5G.</p>
+          <button class="btn btn-primary btn-block" type="submit">Confirm &amp; Change SIM</button>
+          <button class="btn btn-outline btn-block" type="button" data-up>Cancel</button>
+        </form>
+        <div class="ap-card ap-center ap-help">
+          <p>Have a question?</p>
+          <p class="ap-title ap-light">We're here to help.</p>
+          <button class="btn btn-primary btn-block" type="button" data-not-in-prototype>Message an Agent</button>
+        </div>
+      </main>
+      <nav class="tabbar" data-tabbar aria-label="Main"></nav>
+    </section>
+
+    <!-- Notifications inbox (bell icon) -->
+    <section class="screen frame-page" id="scr-inbox" hidden>
+      <iframe id="inbox-frame" title="Notifications"></iframe>
+    </section>
+
+    <!-- Message Centre (My profile › Message Centre): web page in the mobile view -->
+    <section class="screen fm-page frame-page" id="scr-messages" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-up aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="messages-title">Message Centre</h1></header>
+      <iframe id="messages-frame" title="Message Centre"></iframe>
+    </section>
+
+    <div class="splash" id="splash" hidden aria-hidden="true"><img src="assets/freedom-mark.svg" alt="" /></div>
+
+    <!-- 2. Bottom drawer -->
+    <div class="drawer-backdrop" id="drawer" hidden>
+      <form class="drawer" id="drawer-form" role="dialog" aria-modal="true" aria-labelledby="drawer-title" novalidate>
+        <button class="drawer-close" type="button" id="close-drawer" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <p class="drawer-eyebrow">Already updated?</p>
+        <h2 id="drawer-title">Sign in with your email and password.</h2>
+        <input class="drawer-input" id="drawer-email" type="email" placeholder="Enter your email" autocomplete="username" aria-label="Email" />
+        <p class="field-error" id="drawer-error" hidden>Enter a valid email address.</p>
+        <button class="btn btn-primary btn-block" type="submit">Sign in to My Account</button>
+        <button class="drawer-update" type="button" data-not-in-prototype>Update My Account login</button>
+      </form>
+    </div>
+
+    <!-- Incoming SMS / email notification -->
+    <button class="push-banner" id="banner" type="button" hidden>
+      <span class="pb-icon" id="pb-icon"></span>
+      <span class="pb-body">
+        <span class="pb-top"><strong id="pb-title">Freedom Mobile</strong><span>now</span></span>
+        <span class="pb-text" id="pb-text"></span>
+      </span>
+    </button>
+
+    <!-- Number pad with the keyboard code suggestion (iOS "From Messages" / "From Mail", Android "From Messages" / "From email") -->
+    <div class="keypad" id="keypad" hidden>
+      <div class="qt-bar">
+        <button class="qt-suggest" type="button" id="qt-suggest" disabled>
+          <span class="qt-from" id="qt-from"></span>
+          <span class="qt-code" id="qt-code"></span>
+        </button>
+        <span class="qt-key" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="7" r="5" fill="currentColor"/><circle cx="12" cy="6" r="1.6" fill="#d1d3d9"/><path d="M10.5 11h3v10l-1.5 1.5L10.5 21v-1.5l1-1-1-1V16l1-1-1-1z" fill="currentColor"/></svg></span>
+      </div>
+      <div class="kp-grid">
+        <button type="button" data-key="1">1<small>&nbsp;</small></button>
+        <button type="button" data-key="2">2<small>ABC</small></button>
+        <button type="button" data-key="3">3<small>DEF</small></button>
+        <button type="button" data-key="4">4<small>GHI</small></button>
+        <button type="button" data-key="5">5<small>JKL</small></button>
+        <button type="button" data-key="6">6<small>MNO</small></button>
+        <button type="button" data-key="7">7<small>PQRS</small></button>
+        <button type="button" data-key="8">8<small>TUV</small></button>
+        <button type="button" data-key="9">9<small>WXYZ</small></button>
+        <span></span>
+        <button type="button" data-key="0">0</button>
+        <button type="button" class="kp-del" data-key="del" aria-label="Delete"><svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true"><path d="M10 3h18a2 2 0 012 2v14a2 2 0 01-2 2H10l-8-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 8l8 8M23 8l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Shop drawer (centre tab) -->
+    <div class="shop-layer" id="shop" hidden>
+      <div class="shop-scrim"></div>
+      <div class="shop-sheet" role="dialog" aria-modal="true" aria-label="Shop">
+        <nav class="fm-list">
+          <button class="fm-row" type="button" data-not-in-prototype><span>Upgrade my device</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-go="plan-change"><span>Change my plan</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-go="addons"><span>Add-ons and one-time passes</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-not-in-prototype><span>Add-a-line</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-not-in-prototype><span>Get phone protection</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-not-in-prototype><span>Perks</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-not-in-prototype><span>Find a store</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </nav>
+      </div>
+      <nav class="tabbar" id="shop-tabs" aria-label="Main"></nav>
+    </div>
+
+    <!-- iOS Face ID HUD -->
+    <div class="fid-layer" id="fid" hidden>
+      <div class="fid-hud" id="fid-hud">
+        <span class="fid-face"><svg class="fid-glyph" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M4 14V9a5 5 0 015-5h5M34 4h5a5 5 0 015 5v5M44 34v5a5 5 0 01-5 5h-5M14 44H9a5 5 0 01-5-5v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17v4M32 17v4M24 18v10h-2.5M18 33c3.5 3 8.5 3 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <svg class="fid-check" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 24.5l6 6 12-13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="fid-label">Face ID</span>
+      </div>
+    </div>
+
+    <!-- iOS system alert (Face ID failure, permission) -->
+    <div class="ios-alert-layer" id="ios-alert" hidden>
+      <div class="ios-alert" role="alertdialog" aria-modal="true" aria-labelledby="ia-title">
+        <span class="ia-face" id="ia-face"><svg class="fid-glyph" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M4 14V9a5 5 0 015-5h5M34 4h5a5 5 0 015 5v5M44 34v5a5 5 0 01-5 5h-5M14 44H9a5 5 0 01-5-5v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17v4M32 17v4M24 18v10h-2.5M18 33c3.5 3 8.5 3 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <p class="ia-title" id="ia-title"></p>
+        <p class="ia-msg" id="ia-msg"></p>
+        <div class="ia-btns" id="ia-btns"></div>
+      </div>
+    </div>
+
+    <!-- Android BiometricPrompt -->
+    <div class="bp-layer" id="bp" hidden>
+      <div class="bp" role="dialog" aria-modal="true" aria-labelledby="bp-title">
+        <p class="bp-app"><span class="bp-icon" aria-hidden="true"></span>Freedom</p>
+        <p class="bp-title" id="bp-title">Sign in to Freedom</p>
+        <p class="bp-sub" id="bp-sub"></p>
+        <button class="bp-fp" type="button" id="bp-fp" aria-label="Touch the fingerprint sensor"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 14a16 16 0 0124 0"/><path d="M9 24a15 15 0 0130 0v3"/><path d="M15 34c1.5-3 2-6 2-10a7 7 0 0114 0c0 5-.8 9-2.5 13"/><path d="M24 24c0 6-1.5 11-4.5 15"/><path d="M33 34c-.6 2.4-1.4 4.6-2.6 6.6"/></g></svg></button>
+        <p class="bp-status" id="bp-status">Touch the fingerprint sensor</p>
+        <div class="bp-actions"><button type="button" id="bp-neg">Use password</button></div>
+      </div>
+    </div>
+
+    <!-- Freedom in-app dialog -->
+    <div class="fm-layer" id="fm" hidden>
+      <div class="fm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="fm-title">
+        <span class="fm-ico" id="fm-ico" hidden><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><path d="M14 25L20 31L34 17" stroke="#008000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 24C44 35.0457 35.0457 44 24 44C12.9543 44 4 35.0457 4 24C4 12.9543 12.9543 4 24 4C35.0457 4 44 12.9543 44 24Z" stroke="#008000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="fm-warn" id="fm-warn" hidden><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><path d="M27.4676 8.03065L43.5535 36.0061C45.0868 38.6728 43.162 42 40.0859 42H7.91411C4.83804 42 2.91315 38.6728 4.44648 36.0061L20.5324 8.03065C22.0704 5.35583 25.9296 5.35583 27.4676 8.03065Z" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 18V26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 34.02L24.02 33.9978" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h2 id="fm-title"></h2>
+        <p id="fm-msg"></p>
+        <button class="btn btn-primary btn-block" type="button" id="fm-ok"></button>
+        <button class="btn btn-outline btn-block" type="button" id="fm-cancel">Cancel</button>
+      </div>
+    </div>
+
+    <div class="busy" id="busy" hidden><span class="busy-spin"></span><p id="busy-text">Signing in…</p></div>
+
+    <button class="home-indicator" id="home-indicator" type="button" aria-label="Home"></button>
+  </div>
+
+  <aside class="notes" id="notes">
+    <p class="side-eyebrow">Screens</p>
+    <h2>Jump to a screen</h2>
+    <p>Signs you in first if needed.</p>
+    <ul class="jump">
+      <li><a href="#/done">Overview (Home tab)</a></li>
+      <li><a href="#/services">My Plan &amp; Device (Services tab)</a></li>
+      <li><a href="#/usage">Usage Details (Usage tab)</a></li>
+      <li><a href="#/billing">Billing Details (Billing tab)</a></li>
+      <li><a href="#/profile">My Profile</a></li>
+      <li><a href="#/plan-change">Change my plan</a></li>
+      <li><a href="#/addons">Add-ons &amp; one-time passes</a></li>
+      <li><a href="#/pay">Pay my bill</a></li>
+      <li><a href="#/autopay">Manage Auto Pay</a></li>
+      <li><a href="#/features">Manage network features</a></li>
+      <li><a href="#/sim">Manage SIM/eSIM</a></li>
+      <li><a href="#/inbox">Notifications inbox</a></li>
+      <li><a href="#/messages">Message Centre</a></li>
+      <li><a href="#/account">My Account menu</a></li>
+      <li><a href="#/settings">Manage biometric login</a></li>
+    </ul>
+    <h3>Navigation</h3>
+    <ul>
+      <li>Bottom tabs: Home › Overview, Services › My Plan &amp; Device, Usage › Usage Details, Billing › Billing Details. The bag opens the Shop drawer.</li>
+      <li>Top menu: the bell opens the notifications inbox; the profile icon opens My Account.</li>
+      <li>Logout in My Account returns to the pre-login screen.</li>
+    </ul>
+  </aside>
+
+  <script src="app.js?v=20261222a"></script>
+</body>
+</html>

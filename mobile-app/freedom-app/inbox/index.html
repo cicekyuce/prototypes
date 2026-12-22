@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notifications — Freedom app</title>
+    <link rel="stylesheet" href="styles.css?v=20261222a" />
+  </head>
+  <body>
+    <div class="device" role="application" aria-label="Mobile app prototype">
+      <!-- Screen: Notifications inbox -->
+      <section class="screen" id="screen-inbox" data-node-id="1282:2824">
+        <div class="inbox">
+          <header class="section-title" data-node-id="1282:2920">
+            <button class="icon-button back" id="back-button" aria-label="Back" data-node-id="1282:2921">
+              <img src="assets/icon-chevron-left.svg" width="24" height="24" alt="" />
+            </button>
+            <div class="section-title-main" data-node-id="1282:2922">
+              <p class="section-title-text" data-node-id="1282:2928">Notifications</p>
+              <button class="icon-button settings" id="settings-button" aria-label="Notification preferences"
+                      title="Notification preferences — not in scope" data-node-id="2246:3653">
+                <img src="assets/icon-settings.svg" alt="" />
+              </button>
+            </div>
+          </header>
+
+          <div class="body" data-node-id="1282:2825">
+            <!-- Search is not in the Figma file yet; icons below are placeholders. -->
+            <div class="search-field">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="5.25" stroke="currentColor" stroke-width="1.5" />
+                <path d="M11 11L14.25 14.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Search"
+                aria-label="Search notifications"
+                autocomplete="off"
+              />
+              <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="tabs" id="filters" role="tablist" aria-label="Filter notifications" data-node-id="1282:2945"></div>
+            <div class="notifications" id="notification-list" data-node-id="1282:2840"></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Message preview drawer for marketing offers: opens from the top. -->
+      <div class="preview-layer" id="preview" hidden>
+        <div class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+          <div class="preview-bar">
+            <button type="button" class="preview-close" id="preview-close" aria-label="Close">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+            </button>
+          </div>
+          <div class="preview-card">
+            <div class="preview-hero" id="preview-hero"></div>
+            <div class="preview-body">
+              <p class="preview-eyebrow" id="preview-eyebrow"></p>
+              <h2 class="preview-title" id="preview-title"></h2>
+              <p class="preview-lede" id="preview-lede"></p>
+              <p class="preview-copy" id="preview-copy"></p>
+              <button type="button" class="preview-terms" id="preview-terms">Terms &amp; Conditions</button>
+              <p class="preview-fine" id="preview-fine" hidden></p>
+              <button type="button" class="preview-cta" id="preview-cta"></button>
+            </div>
+          </div>
+        </div>
+        <div class="preview-scrim" id="preview-scrim"></div>
+      </div>
+      <!-- Undo affordance after a deletion (UI not designed in Figma yet). -->
+      <div class="undo-bar" id="undo-bar" role="status" aria-live="polite" hidden>
+        <span>Notification deleted</span>
+        <button type="button" class="undo-button" id="undo-button">Undo</button>
+      </div>
+
+      <!-- Shown when a notification that cannot be deleted is swiped. -->
+      <div class="undo-bar info-bar" id="info-bar" role="status" aria-live="polite" hidden>
+        <span>This notification can't be deleted — they're kept for your records</span>
+      </div>
+
+      <!-- Delete failure message (UI not designed in Figma yet). -->
+      <div class="undo-bar error-bar" id="error-bar" role="alert" hidden>
+        <span>Notification couldn't be deleted</span>
+        <button type="button" class="undo-button" id="retry-button">Try again</button>
+      </div>
+    </div>
+
+    <script src="app.js?v=20261222a"></script>
+  </body>
+</html>
