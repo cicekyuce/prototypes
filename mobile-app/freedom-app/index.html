@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Freedom Mobile App</title>
-  <link rel="stylesheet" href="base.css?v=20261222a" />
-  <link rel="stylesheet" href="app.css?v=20261222a" />
-  <link rel="stylesheet" href="pages.css?v=20261222a" />
+  <link rel="stylesheet" href="base.css?v=20261222c" />
+  <link rel="stylesheet" href="app.css?v=20261222c" />
+  <link rel="stylesheet" href="pages.css?v=20261222c" />
 </head>
 <body>
   <aside class="side-note">
@@ -213,7 +213,7 @@
         <nav class="fm-list" aria-label="My Account">
           <button class="fm-row" type="button" data-go="profile"><span>My profile</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="fm-row" type="button" data-go="features"><span>Manage network features</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="fm-row" type="button" data-not-in-prototype><span>Manage notification settings</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-go="notif"><span>Manage notification settings</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="fm-row" type="button" id="acc-bio"><span>Manage biometric login</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="fm-row" type="button" data-go="sim"><span>Manage SIM/eSIM</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="fm-row" type="button" data-not-in-prototype><span>Contact us</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -246,6 +246,46 @@
         <p class="fm-p">Biometric verification is performed by your device. Freedom Mobile does not collect or store your biometric information.</p>
         <p class="fm-p">For your security, only your own biometrics should be saved on this device. Anyone whose face or fingerprint is saved on this device may be able to access your account.</p>
         <p class="fm-p">If your device is lost or stolen, contact us right away. You can turn off biometric login at any time and continue to log in with your password. To learn more, see our <a href="#" data-not-in-prototype>Privacy Policy</a>.</p>
+      </div>
+    </section>
+
+    <!-- Manage notification settings (Figma: App Architecture › Notification Preferences) -->
+    <section class="screen fm-page" id="scr-notif" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-up aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Notification Preferences</h1></header>
+      <div class="fm-body">
+        <nav class="fm-list" aria-label="Notification Preferences">
+          <button class="fm-row" type="button" data-go="notif-email"><span>Email &amp; SMS Notifications</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fm-row" type="button" data-go="notif-push"><span>Push Notifications</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Email & SMS Notifications -->
+    <section class="screen fm-page" id="scr-notif-email" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-up aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Email &amp; SMS Notifications</h1></header>
+      <div class="fm-body">
+        <div class="fm-list" id="notif-email-list">
+          <label class="fm-row np-check"><input type="checkbox" data-pref="Alerts, announcements, &amp; exclusive offers" checked /><span class="np-box" aria-hidden="true"></span><span>Alerts, announcements, &amp; exclusive offers</span></label>
+          <label class="fm-row np-check"><input type="checkbox" data-pref="Only service notifications" checked /><span class="np-box" aria-hidden="true"></span><span>Only service notifications</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Push Notifications: set up (phone notifications off) / marketing toggle -->
+    <section class="screen fm-page" id="scr-notif-push" hidden>
+      <header class="fm-head"><button class="fm-back" type="button" data-up aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Push Notifications</h1></header>
+      <div class="fm-body">
+        <div class="np-setup" id="push-setup">
+          <p>Stay in the loop with account updates, service alerts and exclusive offers. Turn on notifications in your device settings to never miss out.</p>
+          <button class="btn btn-primary btn-block" type="button" id="push-device">Go to device settings</button>
+        </div>
+        <div id="push-on" hidden>
+          <p class="fm-p">Stay up to date with account updates, service alerts and exclusive offers.</p>
+          <div class="np-toggle-row">
+            <span class="fm-toggle-label np-label" id="push-mkt-title">Marketing messages</span>
+            <button class="fm-toggle" type="button" role="switch" aria-checked="false" id="push-mkt" aria-labelledby="push-mkt-title"><span class="tog-txt">OFF</span><span class="tog-knob"></span></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -778,6 +818,6 @@
     </ul>
   </aside>
 
-  <script src="app.js?v=20261222b"></script>
+  <script src="app.js?v=20261222c"></script>
 </body>
 </html>

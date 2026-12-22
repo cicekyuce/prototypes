@@ -780,7 +780,7 @@ searchClear.addEventListener("click", () => {
 listEl.addEventListener("scroll", closeOpenRow);
 inboxScreen.addEventListener("scroll", closeOpenRow);
 
-document.getElementById("settings-button").addEventListener("click", () => tellApp({ type: "fm-go", route: "messages/preferences" }));
+document.getElementById("settings-button").addEventListener("click", () => tellApp({ type: "fm-go", route: "notif" }));
 document.getElementById("back-button").addEventListener("click", () => tellApp({ type: "fm-back" }));
 
 window.addEventListener("hashchange", applyRoute);

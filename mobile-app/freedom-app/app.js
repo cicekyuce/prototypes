@@ -1,10 +1,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const PAGES = ["done", "pay", "autopay", "services", "plan-change", "addons", "usage", "billing", "profile", "features", "sim", "inbox", "messages", "account"];
+  const PAGES = ["done", "pay", "autopay", "services", "plan-change", "addons", "usage", "billing", "profile", "features", "sim", "inbox", "messages", "account", "notif", "notif-email", "notif-push"];
   const ORDER = ["lock", "home", "welcome", "drawer", "again", "signin", "verify", "code", "enroll", ...PAGES, "settings", "learn", "os"];
   const TABS = { home: "done", services: "services", usage: "usage", billing: "billing" };
   const TAB_ROUTES = Object.values(TABS);
-  const UP = { pay: "done", autopay: "billing", "plan-change": "services", addons: "done", profile: "done", features: "account", sim: "account", inbox: "done", messages: "profile", account: "done" };
+  const UP = { pay: "done", autopay: "billing", "plan-change": "services", addons: "done", profile: "done", features: "account", sim: "account", inbox: "done", messages: "profile", account: "done", notif: "account", "notif-email": "notif", "notif-push": "notif" };
   const LIGHT = ["lock", "home", "welcome", "drawer"];
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const MAX_ATTEMPTS = 3;
@@ -121,7 +121,8 @@
     if (route === "sim" || route === "pay") document.querySelectorAll(`#scr-${route} .field-error`).forEach((n) => (n.hidden = true));
     if (route === "learn") $("scr-learn").scrollTop = 0;
     if (route === "os") { if (!state.osMode) state.osMode = state.device; renderOS(); }
-    if (route === "settings") state.osMode = null;
+    if (route === "settings" || route === "notif-push") state.osMode = null;
+    if (route === "notif-push") prepPush();
   }
   const go = (hash) => { location.hash = `#/${hash}`; };
   const goUp = () => { state.goingBack = true; go(state.back[state.route] || UP[state.route] || "done"); };
@@ -996,6 +997,26 @@
     }, 1100);
   });
 
+
+  /* ---------- Manage notification settings ---------- */
+  state.pushAllowed = false;
+  state.pushMkt = false;
+  function prepPush() {
+    $("push-setup").hidden = state.pushAllowed;
+    $("push-on").hidden = !state.pushAllowed;
+    const sw = $("push-mkt");
+    sw.setAttribute("aria-checked", String(state.pushMkt));
+    sw.querySelector(".tog-txt").textContent = state.pushMkt ? "ON" : "OFF";
+  }
+  $("push-device").addEventListener("click", () => { state.osFrom = "notif-push"; state.osMode = "push"; go("os"); });
+  $("push-mkt").addEventListener("click", () => {
+    state.pushMkt = !state.pushMkt;
+    prepPush();
+    toast(`Marketing messages ${state.pushMkt ? "on" : "off"}`);
+  });
+  $("notif-email-list").addEventListener("change", (e) => {
+    toast(`${e.target.dataset.pref} ${e.target.checked ? "on" : "off"}`);
+  });
   /* ---------- My profile ---------- */
   $("acct-show").addEventListener("click", () => {
     const n = $("acct-num");
@@ -1006,11 +1027,11 @@
   /* ---------- Notifications inbox + Message Centre (embedded pages) ---------- */
   function openInbox() {
     const f = $("inbox-frame");
-    if (!f.getAttribute("src")) f.src = "inbox/?v=20261222b#/inbox";
+    if (!f.getAttribute("src")) f.src = "inbox/?v=20261222c#/inbox";
     else f.contentWindow.postMessage({ type: "fm-open" }, "*");
   }
   const MC_URL = "../../my-account-web/crtc-message-centre/";
-  const HIDE_WEB = ".site-header,.account-strip,.account-tabs,.site-footer{display:none!important}body{background:#f4f4f4}";
+  const HIDE_WEB = ".site-header,.account-strip,.account-tabs,.site-footer{display:none!important}body{background:#f4f4f4}html{scrollbar-width:none}::-webkit-scrollbar{display:none}";
   $("messages-frame").addEventListener("load", () => {
     try {
       const d = $("messages-frame").contentDocument;
@@ -1078,6 +1099,16 @@
     const ok = state.device === "ok";
     const el = $("scr-os");
     el.className = `screen os-set ${ios ? "ios" : "and"}`;
+    if (state.osMode === "push") {
+      el.innerHTML = ios
+        ? `<div class="os-nav"><button type="button" class="os-ret" data-os="back">◀ Freedom</button><h1>Notifications</h1></div>
+        <div class="os-group"><button type="button" class="os-row" data-os="push"><span>Allow Notifications</span>${IOS_SW(state.pushAllowed)}</button></div>
+        <p class="os-foot">Notifications may include alerts, sounds and icon badges. These can be configured in Settings.</p>`
+        : `<div class="os-nav"><button type="button" class="os-arrow" data-os="back" aria-label="Back to Freedom">←</button><h1>Notifications</h1></div>
+        <div class="os-group"><button type="button" class="os-row" data-os="push"><span>All Freedom notifications</span>${IOS_SW(state.pushAllowed)}</button></div>
+        <p class="os-foot">Allow Freedom to send you notifications on this phone.</p>`;
+      return;
+    }
     if (ios && state.osMode === "denied") {
       el.innerHTML = `<div class="os-nav"><button type="button" class="os-ret" data-os="back">◀ Freedom</button><h1>Freedom</h1></div>
         <p class="os-cap">ALLOW FREEDOM TO ACCESS</p>
@@ -1100,6 +1131,12 @@
   $("scr-os").addEventListener("click", (e) => {
     const b = e.target.closest("[data-os]");
     if (!b) return;
+    if (b.dataset.os === "push") { state.pushAllowed = !state.pushAllowed; return renderOS(); }
+    if (b.dataset.os === "back" && state.osMode === "push") {
+      if (state.pushAllowed) setTimeout(() => toast("Notifications are on for Freedom"), 400);
+      state.goingBack = true;
+      return go(state.osFrom || "notif-push");
+    }
     const ios = state.platform === "ios";
     if (b.dataset.os === "back") {
       const to = state.osFrom || "settings";
