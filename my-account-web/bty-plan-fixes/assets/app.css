@@ -410,3 +410,9 @@ body.is-mobile { background: #d5d9df; }
 .post-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
 .post-section .lead { margin-bottom: 10px; }
 .post-list { margin: -8px 0 18px 50px; font-size: 13px; line-height: 1.5; }
+
+/* Highlight changes: changed account tabs */
+body.show-changes .tabs a.chg { outline-offset: 2px; }
+body.show-changes .tabs a.chg[data-note]::before { top: -6px; }
+body.show-changes .m-section-menu a.chg { outline-offset: -4px; }
+body.show-changes .m-section-menu a.chg[data-note]::before { left: auto; right: 12px; top: 50%; transform: translateY(-50%); }

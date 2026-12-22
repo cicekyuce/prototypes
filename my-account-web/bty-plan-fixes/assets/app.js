@@ -842,7 +842,8 @@
     document.querySelectorAll("#tabs a").forEach(function (a) {
       var on = a.getAttribute("data-tab") === activeTab;
       if (on) document.getElementById("m-section-label").textContent = a.textContent;
-      html += '<a href="' + a.getAttribute("href") + '"' + (on ? ' class="is-active" aria-current="page"' : "") + ">" + a.innerHTML + "</a>";
+      var cls = (on ? "is-active" : "") + (a.classList.contains("chg") ? " chg" : "");
+      html += '<a href="' + a.getAttribute("href") + '"' + (cls ? ' class="' + cls.trim() + '"' : "") + (a.classList.contains("chg") ? ' data-note="Changed"' : "") + (on ? ' aria-current="page"' : "") + ">" + a.innerHTML + "</a>";
     });
     sectionMenu.innerHTML = html;
     toggleSectionMenu(false);
