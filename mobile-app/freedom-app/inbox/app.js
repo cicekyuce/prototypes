@@ -191,7 +191,7 @@ function navigate(hash) {
   window.location.hash = hash;
 }
 
-/* ---------- Message preview drawer (marketing offers), opens from the top ---------- */
+/* ---------- Message preview drawer (marketing offers), opens from the bottom ---------- */
 let previewItem = null;
 function openPreview(notification) {
   const p = notification.preview;

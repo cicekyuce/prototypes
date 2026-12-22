@@ -624,7 +624,7 @@ body { display: block; min-height: 0; padding: 0; background: var(--greyscale-99
 .body { width: 100%; }
 .undo-bar { position: fixed; bottom: 34px; }
 
-/* Message preview drawer: slides down from the top */
+/* Message preview drawer */
 .preview-layer { position: fixed; z-index: 20; inset: 0; display: flex; flex-direction: column; }
 .preview-layer[hidden] { display: none; }
 .preview-scrim { flex: 1; min-height: 40px; background: rgba(0, 0, 0, 0.35); animation: preview-fade 0.28s ease; }
@@ -658,3 +658,11 @@ body { display: block; min-height: 0; padding: 0; background: var(--greyscale-99
 [hidden] { display: none !important; }
 /* Keep the red Delete action from bleeding at the row edges on fractional widths. */
 .swipe-action { clip-path: inset(1px 1px 1px 0); }
+
+/* Message preview drawer opens from the bottom */
+.preview-layer { flex-direction: column-reverse; }
+.preview-sheet { max-height: calc(100% - 64px); padding-bottom: 34px; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2); animation-name: preview-up-in; }
+.preview-layer.leaving .preview-sheet { animation-name: preview-down-out; }
+@keyframes preview-up-in { from { transform: translateY(100%); } }
+@keyframes preview-down-out { to { transform: translateY(100%); } }
+.preview-bar { padding: 14px 16px 12px; border-radius: 24px 24px 0 0; }
